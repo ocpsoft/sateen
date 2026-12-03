@@ -10,9 +10,9 @@
     "dev": "vitepress dev .",
     "preview": "vitepress preview .",
     "build": "vitepress build . && typedoc --options typedoc.json && node ../scripts/generate-llms-full.mjs",
-    "check": "biome check typedoc.json package.json .vitepress/config.mts .vitepress/data/contributors.data.ts .vitepress/theme/index.ts .vitepress/theme/custom.css assets/sateen-docs.css",
-    "check:fix": "biome check --write typedoc.json package.json .vitepress/config.mts .vitepress/data/contributors.data.ts .vitepress/theme/index.ts .vitepress/theme/custom.css assets/sateen-docs.css",
-    "verify": "biome check typedoc.json package.json .vitepress/config.mts .vitepress/data/contributors.data.ts .vitepress/theme/index.ts .vitepress/theme/custom.css assets/sateen-docs.css && vitepress build . && typedoc --options typedoc.json && node ../scripts/generate-llms-full.mjs",
+    "check": "biome check typedoc.json package.json .vitepress/config.mts .vitepress/data/contributors.data.ts .vitepress/theme/index.ts .vitepress/theme/overlay-scrollbars.ts .vitepress/theme/custom.css assets/sateen-docs.css",
+    "check:fix": "biome check --write typedoc.json package.json .vitepress/config.mts .vitepress/data/contributors.data.ts .vitepress/theme/index.ts .vitepress/theme/overlay-scrollbars.ts .vitepress/theme/custom.css assets/sateen-docs.css",
+    "verify": "biome check typedoc.json package.json .vitepress/config.mts .vitepress/data/contributors.data.ts .vitepress/theme/index.ts .vitepress/theme/overlay-scrollbars.ts .vitepress/theme/custom.css assets/sateen-docs.css && vitepress build . && typedoc --options typedoc.json && node ../scripts/generate-llms-full.mjs",
     "clean": "rimraf site .vitepress/cache node_modules"
   },
   "devDependencies": {
@@ -28,6 +28,7 @@
     "@sateen/plugin-worker": "workspace:*",
     "@sateen/test-harness": "workspace:*",
     "@types/node": "20.19.43",
+    "overlayscrollbars": "^2.17.1",
     "rimraf": "6.0.1",
     "typedoc": "0.27.9",
     "typescript": "5.8.3",

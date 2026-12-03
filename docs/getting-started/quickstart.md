@@ -1,7 +1,7 @@
 ---
 title: Quickstart
 group: Getting Started
-description: Install @sateen/cdi, generate a tree-shakable TypeScript DI container with zero config, wire bundlers and frameworks, and test with TestDeployment.
+description: Install @sateen/cdi, generate a tree-shakable TypeScript DI container with zero config, set up @sateen/agent-kit and @sateen/mcp for AI-native workflows, wire bundlers and frameworks, and test with TestDeployment.
 ---
 
 # Quickstart
@@ -129,6 +129,28 @@ export class GreetingFormatter {
 ```
 
 Then pass externals at boot with `await bootstrapAppContainer({ appName: 'Acme' })` (which also awaits any async `@PostConstruct()` hooks and `@Startup()` tasks).
+
+### 5. Prime Your Coding Agent (`@sateen/agent-kit` & `@sateen/mcp`)
+
+Sateen is designed around an AI-native development workflow from day one. Install `@sateen/agent-kit` and `@sateen/mcp` so your coding agent (Google Antigravity, Claude Code, Cursor, Codex, or Windsurf) follows OCPsoft *"Simpler is better."* proportionality gates, writes mock-free `TestDeployment` tests, and inspects the live DI graph without reading generated `.gen.ts` files:
+
+```bash
+pnpm add -D @sateen/agent-kit @sateen/mcp
+
+# Scaffold .agents/rules, .agents/skills, installed plugin packs, and fenced AGENTS.md / CLAUDE.md blocks
+npx sateen-agents init --agents-md --claude-md
+
+# Verify rules & skills stay in sync with installed @sateen/* versions in CI
+npx sateen-agents --check
+```
+
+What this gives your workspace automatically:
+- **Proportionality-Gated Always-On Rules (≤ 55 lines):** Keeps pure logic as plain functions/`type`s, prevents speculative `Foo`/`FooImpl` pairs, and enforces stateful `@Alternative()` fakes instead of `vi.mock()` / `jest.mock()`.
+- **Four Workflow Skills:** Greenfield feature design (`sateen-design-feature`), workspace setup (`sateen-setup`), Strangler-Fig refactoring (`sateen-phased-refactoring`), and Red/Green/Refactor testing (`sateen-tdd-test-deployment`).
+- **Auto-Discovered Plugin Packs:** Automatically syncs co-located rules and migration playbooks for every installed `@sateen/plugin-*` (Angular, React, HTTP, Resilience, OTel, Web Workers).
+- **Live Graph Telemetry (`@sateen/mcp`):** `sateen generate` automatically emits `node_modules/.cache/sateen/cdi-meta.json` so MCP tools can explain bindings, audit SOLID health, and simulate `@Lazy()` cut-points before editing code.
+
+*(Using Google Antigravity? You can skip copying files entirely via `.agents/plugins.json` — see the [AI Agents & MCP](../tooling/ai-and-mcp.md) guide or Core Pattern #5 below.)*
 
 #### Which entrypoint should I call?
 
@@ -370,21 +392,31 @@ await using container = await CdiBuilder.create()
 
 See [Zero-Codegen `CdiBuilder` & Dual-Mode `inject()`](./zero-codegen-builder.md) for `dep.*` modifiers, decorators, interceptors, and child scopes.
 
-### 5. AI Agents, MCP & Skills (`@sateen/mcp`)
+### 5. AI Agents, Agent Kit & MCP (`@sateen/agent-kit` & `@sateen/mcp`)
 
-Install `@sateen/mcp` in `devDependencies` so `sateen generate` automatically emits `node_modules/.cache/sateen/cdi-meta.json`, giving coding agents instant structural graph queries without reading generated code.
+Pair `@sateen/agent-kit` (rules, skills, and dynamic `"sateenAgent"` plugin pack discovery) with `@sateen/mcp` (7 live graph, cut-point simulation, and SOLID-audit tools backed by auto-emitted `node_modules/.cache/sateen/cdi-meta.json`):
 
 ```bash
-pnpm add -D @sateen/mcp
+pnpm add -D @sateen/agent-kit @sateen/mcp
+npx sateen-agents init --agents-md --claude-md
 npx sateen-mcp --print-mcp-config
 ```
 
 <details>
-<summary>Full runnable example (Antigravity, Claude Code &amp; Cursor MCP configs + built-in skills)</summary>
+<summary>Full runnable example (Antigravity zero-copy plugin, Claude Code &amp; Cursor MCP configs + bundled skills)</summary>
 
 ::: code-group
 
-```json [Google Antigravity]
+```json [Google Antigravity (Zero-Copy Plugin)]
+// .agents/plugins.json — loads rules, skills, and sateen-mcp directly from node_modules
+{
+  "entries": [
+    { "path": "node_modules/@sateen" }
+  ]
+}
+```
+
+```json [Google Antigravity (MCP Only)]
 // .agents/plugins/sateen/mcp_config.json or ~/.gemini/config/mcp_config.json
 {
   "mcpServers": {
@@ -410,9 +442,13 @@ npx sateen-mcp --print-mcp-config
 
 :::
 
-Link the bundled skills in `packages/agent-kit/skills/` when onboarding or refactoring:
+All four bundled skills in `@sateen/agent-kit`:
+- [CDI - Greenfield Feature Design](../../packages/agent-kit/skills/sateen-design-feature/SKILL.md)
 - [CDI - Project & Workspace Setup](../../packages/agent-kit/skills/sateen-setup/SKILL.md)
-- [CDI - Phased IoC Refactoring](../../packages/agent-kit/skills/sateen-phased-refactoring/SKILL.md)
+- [CDI - Phased Refactoring](../../packages/agent-kit/skills/sateen-phased-refactoring/SKILL.md)
+- [CDI - Test-Driven `TestDeployment`](../../packages/agent-kit/skills/sateen-tdd-test-deployment/SKILL.md)
+
+See [AI Agents & MCP](../tooling/ai-and-mcp.md) for CI freshness checks (`sateen-agents --check`), MCP tool arguments, and `@sateen/mcp/runtime`.
 
 </details>
 
@@ -426,7 +462,7 @@ No configuration file is required for standard `src/` + `tsconfig.json` projects
 | :--- | :--- | :--- | :--- |
 | `scan` | `readonly string[]` | `['src']` | Source directories or `.ts` files scanned for beans, interfaces, interceptors, and externals. |
 | `exclude` | `readonly string[]` | `undefined` | Glob patterns excluded from discovery before graph resolution. |
-| `output` | `string` | `'<tsconfig.rootDir ?? commonAncestor(scan)>/.cdi'` (typically `src/.cdi`) | Output directory (chunked mode) or single `.gen.ts` file when ending in `.ts`. |
+| `output` | `string` | `'<rootDir>/.cdi'` *(typically `src/.cdi`)* | Output directory (`tsconfig.rootDir` or common ancestor of `scan`) in chunked mode, or single `.gen.ts` file when ending in `.ts`. |
 | `tsconfig` | `string` | `'tsconfig.json'` | `tsconfig.json` path used for `paths`, `rootDir`, and `Node16`/`NodeNext` detection. |
 | `discoveryMode` | `'smart' \| 'all' \| 'annotated' \| 'none'` | `'smart'` | `'smart'` wires annotated beans to interfaces and auto-wires unannotated concrete classes by class type; `'all'` also binds unannotated classes to interfaces; `'annotated'` requires explicit decorators; `'none'` disables scanning. |
 | `defaultUnannotatedScope` | `'dependent' \| 'singleton'` | `'dependent'` | Default scope assigned to auto-discovered unannotated concrete classes. |
@@ -449,13 +485,15 @@ No configuration file is required for standard `src/` + `tsconfig.json` projects
 
 ## Testing
 
-Assemble isolated in-container micro-deployments with `TestDeployment` (`@sateen/test-harness`) — no mocks or spies required:
+Assemble isolated in-container micro-deployments with `TestDeployment.setup(...)` and ambient `inject(...)` (`@sateen/test-harness`) — automatic per-test lifecycle teardown and zero mocks or spies required:
 
 ```ts
+import { Alternative, inject } from '@sateen/cdi';
 import { TestDeployment } from '@sateen/test-harness';
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { type EmailSender, LoggingEmailSender, WelcomeService } from './welcome';
 
+@Alternative()
 class MemoryEmailSender implements EmailSender {
   public readonly outbox: string[] = [];
   public send(recipient: string, message: string): string {
@@ -464,18 +502,26 @@ class MemoryEmailSender implements EmailSender {
   }
 }
 
-it('wires real beans and decorators with a stateful test double', async () => {
-  await using app = await TestDeployment.create()
-    .addClasses(WelcomeService, LoggingEmailSender)
-    .addAlternatives(MemoryEmailSender)
-    .bindExternal('appName', 'TestApp')
-    .boot();
+describe('WelcomeService', () => {
+  TestDeployment.setup({
+    classes: [WelcomeService, LoggingEmailSender],
+    alternatives: [MemoryEmailSender],
+    externals: { appName: 'TestApp' }
+  });
 
-  expect(app.get(WelcomeService).onboard('ada@example.com', 'Ada')).toBe(
-    '[sent] memory:ada@example.com:[TestApp] Welcome, Ada!'
-  );
+  it('wires real beans and decorators with a stateful test double', () => {
+    const welcome = inject(WelcomeService);
+    const email = inject(MemoryEmailSender);
+
+    expect(welcome.onboard('ada@example.com', 'Ada')).toBe(
+      '[sent] memory:ada@example.com:[TestApp] Welcome, Ada!'
+    );
+    expect(email.outbox).toEqual(['ada@example.com:[TestApp] Welcome, Ada!']);
+  });
 });
 ```
+
+See [In-Container Testing with `TestDeployment`](../testing/test-deployment.md) for nested `describe()` alternative layering, single-test `TestDeployment.boot(...)`, event recording, and optional pure-interface `inject<EmailSender>()` test transforms.
 
 ---
 

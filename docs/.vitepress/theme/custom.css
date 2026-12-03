@@ -180,35 +180,54 @@
 
 /* Wider doc container & readable, non-squished tables */
 @media (min-width: 1280px) {
-  .VPDoc.has-aside .content-container {
-    max-width: 920px;
+  .Layout .VPContent .VPDoc.has-aside .content-container {
+    max-width: 880px;
   }
 
-  .VPDoc .container {
+  .Layout .VPContent .VPDoc .container {
     max-width: 1360px;
   }
 }
 
 @media (min-width: 1536px) {
-  .VPDoc.has-aside .content-container {
-    max-width: 1040px;
+  .Layout .VPContent .VPDoc.has-aside .content-container {
+    max-width: 1020px;
   }
 
-  .VPDoc .container {
+  .Layout .VPContent .VPDoc .container {
     max-width: 1520px;
   }
 }
 
+.sateen-wide-page .Layout .VPContent .VPDoc.has-aside .content-container,
+.Layout .sateen-wide-page .VPContent .VPDoc.has-aside .content-container,
 .sateen-wide-page .VPDoc.has-aside .content-container {
   max-width: 1120px;
 }
 
-.vp-doc table {
+.vp-doc .sateen-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vp-doc .sateen-table-wrap table {
   display: table;
   width: 100%;
+  margin: 0;
   table-layout: auto;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+}
+
+.vp-doc table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.88rem;
 }
 
 .vp-doc th {
@@ -217,7 +236,7 @@
 
 .vp-doc th,
 .vp-doc td {
-  padding: 0.6rem 0.85rem;
+  padding: 0.55rem 0.75rem;
   vertical-align: top;
   overflow-wrap: break-word;
   word-break: normal;
@@ -230,9 +249,15 @@
   white-space: normal;
 }
 
-.sateen-wide-page .vp-doc table {
-  display: block;
-  overflow-x: auto;
+.vp-doc .sateen-table-wrap td:first-child code {
+  white-space: nowrap;
+}
+
+.vp-doc .sateen-table-wrap td:not(:first-child) code {
+  overflow-wrap: anywhere;
+}
+
+.sateen-wide-page .vp-doc .sateen-table-wrap table {
   font-size: 0.86rem;
 }
 
@@ -253,13 +278,6 @@
 
 .sateen-wide-page .vp-doc td {
   min-width: 120px;
-}
-
-@media (max-width: 960px) {
-  .vp-doc table {
-    display: block;
-    overflow-x: auto;
-  }
 }
 
 /* Centered Dynamic Contributors Grid */
@@ -419,4 +437,72 @@
 .vp-doc a.sateen-contributors-pill:hover {
   border-color: var(--vp-c-brand-1);
   color: var(--vp-c-text-1);
+}
+
+/* Custom Sateen OverlayScrollbars Theme (Light & Dark Brand Kit) */
+.VPSidebar:not([data-overlayscrollbars]),
+.aside-container:not([data-overlayscrollbars]),
+.sateen-table-wrap:not([data-overlayscrollbars]) {
+  scrollbar-width: none;
+}
+
+.VPSidebar:not([data-overlayscrollbars])::-webkit-scrollbar,
+.aside-container:not([data-overlayscrollbars])::-webkit-scrollbar,
+.sateen-table-wrap:not([data-overlayscrollbars])::-webkit-scrollbar {
+  display: none;
+}
+
+.os-theme-sateen {
+  box-sizing: border-box;
+  --os-size: 10px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 4px;
+  --os-track-border-radius: 999px;
+  --os-track-bg: transparent;
+  --os-track-bg-hover: rgba(67, 56, 202, 0.06);
+  --os-track-bg-active: rgba(67, 56, 202, 0.1);
+  --os-handle-border-radius: 999px;
+  --os-handle-perpendicular-size: 5px;
+  --os-handle-perpendicular-size-hover: 7px;
+  --os-handle-perpendicular-size-active: 7px;
+  --os-handle-min-size: 32px;
+  --os-handle-interactive-area-offset: 4px;
+  --os-handle-bg: rgba(67, 56, 202, 0.24);
+  --os-handle-bg-hover: rgba(67, 56, 202, 0.5);
+  --os-handle-bg-active: rgba(124, 58, 237, 0.72);
+  --os-handle-border: 0;
+  --os-handle-border-hover: 0;
+  --os-handle-border-active: 0;
+}
+
+.dark .os-theme-sateen {
+  --os-track-bg-hover: rgba(56, 189, 248, 0.06);
+  --os-track-bg-active: rgba(124, 58, 237, 0.12);
+  --os-handle-bg: rgba(148, 163, 184, 0.26);
+  --os-handle-bg-hover: rgba(56, 189, 248, 0.54);
+  --os-handle-bg-active: rgba(124, 58, 237, 0.8);
+}
+
+.os-theme-sateen .os-scrollbar-handle {
+  transition:
+    opacity 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    width 0.16s ease,
+    height 0.16s ease;
+}
+
+.dark .os-theme-sateen:hover .os-scrollbar-handle,
+.dark .os-theme-sateen:active .os-scrollbar-handle {
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.28);
+}
+
+/* Keep overlay scrollbar above sidebar curtain and preserve code-block layout */
+.VPSidebar > .os-scrollbar,
+.aside-container > .os-scrollbar {
+  z-index: 20;
+}
+
+.vp-doc div[class*="language-"] pre[data-overlayscrollbars] {
+  position: relative;
 }

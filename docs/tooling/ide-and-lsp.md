@@ -1,5 +1,6 @@
 ---
 title: IDE Diagnostics, tsserver Plugin & @sateen/lsp
+group: Tooling & AI
 description: Get live unsaved CDI bean-graph diagnostics (96501–96527), TestDeployment test squiggles, 1-click Quick Fixes, and hybrid TypeChecker resolution across TypeScript 5, 6, and 7 (tsgo).
 ---
 

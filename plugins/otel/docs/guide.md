@@ -1,5 +1,6 @@
 ---
 title: OpenTelemetry Tracing & Metrics Guide
+group: Official Plugins
 description: Zero-dependency OpenTelemetry @Traced and @Metered CDI method interceptors, @Observes event/lifecycle span bridges, and in-memory test recorders for @sateen/cdi.
 ---
 

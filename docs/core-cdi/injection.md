@@ -1,5 +1,6 @@
 ---
 title: Injection & Member Fields (inject() & @Inject())
+group: Core CDI
 description: Wire dependencies via constructor parameters, constructor-less inject() field initializers, @Inject() fields and initializer methods, and plural arrays.
 ---
 

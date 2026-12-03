@@ -1,5 +1,6 @@
 ---
 title: Incremental Codegen, HMR & Monorepo Scale
+group: Architecture & Reference
 description: Understand Sateen's rootDir-aware .cdi/ chunked output, two-tier incremental AST cache, ~2 ms method-body HMR short-circuiting, and Turborepo/pnpm monorepo caching.
 ---
 

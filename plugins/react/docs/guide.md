@@ -1,5 +1,6 @@
 ---
 title: React Integration Guide
+group: Official Plugins
 description: Connect framework-free @sateen/cdi containers to React 18/19 with <StrictMode>-safe scopes, synchronous useBean, <Suspense>-integrated useLazyBean, and TestDeployment testing.
 ---
 

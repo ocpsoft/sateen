@@ -1,5 +1,6 @@
 ---
 title: In-Container Testing with TestDeployment
+group: Testing
 description: Boot surgical, real-DI micro-deployments in Vitest, Jest, or node:test using @sateen/test-harness without mocks or pre-test codegen.
 ---
 

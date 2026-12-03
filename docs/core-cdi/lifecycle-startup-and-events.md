@@ -1,5 +1,6 @@
 ---
 title: Lifecycle Hooks, @Startup & Typed Events
+group: Core CDI
 description: Orchestrate topological @PostConstruct, reverse @PreDestroy, phased @Startup() and defineStartup() tasks, AsyncDisposable teardown, and typed @Observes / @ObservesAsync events.
 ---
 

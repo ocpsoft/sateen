@@ -1,5 +1,6 @@
 ---
 title: Feature Quickstart Cookbook
+group: Getting Started
 description: Copy-pasteable 6–15 line recipes for every core @sateen/cdi feature, verified against TypeScript source with direct links to deep guides.
 ---
 

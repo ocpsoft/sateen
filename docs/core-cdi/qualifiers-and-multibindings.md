@@ -1,5 +1,6 @@
 ---
 title: Qualifiers, Alternatives, Providers & Multi-Bindings
+group: Core CDI
 description: Disambiguate implementations with @Named, structured @Qualifier / defineQualifier, @Any / @Default, @Primary, @Alternative, Provider<T>, arrays, and @MapKey maps.
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: Resilience & Checked Throws Guide
+group: Official Plugins
 description: Fault-tolerance CDI method interceptors (@Retry, @Timeout, @CircuitBreaker, @Fallback), Result<V, E> helpers, and opt-in compile-time/IDE checked @throws validation for @sateen/cdi.
 ---
 

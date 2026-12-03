@@ -1,5 +1,6 @@
 ---
 title: Producers & Disposers (@Produces & @Disposes)
+group: Core CDI
 description: Expose third-party clients, configuration values, and async resources as CDI beans with @Produces() and clean them up deterministically with @Disposes().
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: Framework Comparison & Architectural Trade-Offs
+group: Architecture & Reference
 description: Side-by-side comparison of Sateen (@sateen/cdi) against InversifyJS, TSyringe, TypeDI, NestJS, Angular DI, Needle DI, Awilix, Brandi, iti, Effect, and @wessberg/di.
 ---
 

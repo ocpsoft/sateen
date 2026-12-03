@@ -1,5 +1,6 @@
 ---
 title: Web Worker & RxJS Bridge Guide
+group: Official Plugins
 description: Jakarta EJB-style @RemoteWorker session beans, @SerializableBean hydration, zero-copy Transferable and BinaryArena memory, RxJS Observable streaming, and single-pass worker bundle splitting for @sateen/cdi.
 ---
 

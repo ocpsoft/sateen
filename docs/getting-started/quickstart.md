@@ -1,5 +1,6 @@
 ---
 title: Getting Started & Zero-Config Setup
+group: Getting Started
 description: Install @sateen/cdi, generate a tree-shakable TypeScript DI container with zero config, wire bundlers and frameworks, and test with TestDeployment.
 ---
 

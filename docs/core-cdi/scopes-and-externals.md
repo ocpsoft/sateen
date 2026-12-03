@@ -1,5 +1,6 @@
 ---
 title: Scopes, Externals, Assisted Injection & beans.json
+group: Core CDI
 description: Configure built-in and custom contextual scopes, root and child-scope externals, @AssistedFactory() parameters, @Profile() filtering, and zero-XML beans.json.
 ---
 

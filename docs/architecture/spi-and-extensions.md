@@ -1,5 +1,6 @@
 ---
 title: ServiceLoader, Cross-Package SPI & Build-Compatible Extensions
+group: Architecture & Reference
 description: Publish cross-package cdi-spi.json manifests, wire unannotated third-party SDKs with cdi.services.json, and extend compilation with Jakarta CDI 4.0-style CdiExtension hooks.
 ---
 

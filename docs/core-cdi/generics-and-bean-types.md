@@ -1,5 +1,6 @@
 ---
 title: Generics, Stereotypes, Specialization, @Typed & @Vetoed
+group: Core CDI
 description: Wire closed and open generic beans without string tokens, package conventions with defineStereotype, specialize superclasses, and control discovery with @Typed and @Vetoed.
 ---
 

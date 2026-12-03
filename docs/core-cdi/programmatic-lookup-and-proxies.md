@@ -1,5 +1,6 @@
 ---
 title: Programmatic Lookup, Normal-Scope Proxies & Dynamic Plugins
+group: Core CDI
 description: Resolve beans dynamically with Instance<T>, inspect callers via InjectionPoint, bridge request/tenant scopes with normal-scope client proxies, and register runtime plugins.
 ---
 

@@ -1,5 +1,6 @@
 ---
 title: Lazy Beans, Code-Splitting & Scoped Entrypoint Slices
+group: Core CDI
 description: Split heavy beans into dynamic import() chunks across 3 lazy consumption tiers—transparent @Lazy() proxies, explicit Lazy<T>, and universal AsyncProvider<T>—plus @ContainerRoot entrypoint slices.
 ---
 

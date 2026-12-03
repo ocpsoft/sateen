@@ -1,5 +1,6 @@
 ---
 title: Migrating to Sateen
+group: Getting Started
 description: Incrementally migrate TypeScript apps from InversifyJS, TSyringe, NestJS, or Angular InjectionToken to @sateen/cdi without a big-bang rewrite.
 ---
 

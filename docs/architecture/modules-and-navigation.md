@@ -1,5 +1,6 @@
 ---
 title: ES Modules, Namespaces, instanceof & IDE Navigation
+group: Architecture & Reference
 description: How Sateen resolves ES module barrels and TypeScript namespaces, preserves instanceof semantics across interceptors and decorators, and supports direct F12 Go-to-Definition.
 ---
 

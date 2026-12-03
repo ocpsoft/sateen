@@ -1,5 +1,6 @@
 ---
 title: Documentation Hub
+group: Getting Started
 description: Central Diátaxis documentation hub for Sateen (@sateen/cdi)—covering Getting Started, Core JSR-365 CDI, TestDeployment Testing, Official Plugins, Tooling/LSP/MCP, and Architecture.
 ---
 

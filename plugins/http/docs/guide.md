@@ -1,5 +1,6 @@
 ---
 title: HTTP Server & Edge Integration Guide
+group: Official Plugins
 description: Zero-dependency Web Standards Fetch, Hono, Fastify, and Express request-scope adapters plus graceful SIGTERM/SIGINT container shutdown for @sateen/cdi.
 ---
 

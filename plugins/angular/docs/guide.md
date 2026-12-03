@@ -1,5 +1,6 @@
 ---
 title: Angular Integration Guide
+group: Official Plugins
 description: Connect framework-free @sateen/cdi services to Angular with two-way DI, @Lazy() Signals, route/component scopes, CLI builders, and runner-agnostic TestBed testing.
 ---
 

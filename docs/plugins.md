@@ -1,5 +1,6 @@
 ---
 title: Official Plugins & Authoring Extensions
+group: Official Plugins
 description: Explore all 6 official @sateen/plugin-* integrations and learn the 6 composable extension seams—including cdiExtension, SPI manifests, and sateenAgent—for authoring custom Sateen plugins without patching the compiler.
 ---
 

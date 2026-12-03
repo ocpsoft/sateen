@@ -1,5 +1,6 @@
 ---
 title: CLI, Bundlers & TypeScript 5/6/7 Compatibility
+group: Tooling & AI
 description: Configure the sateen CLI, sateen.config.ts, Vite/Rollup/esbuild/Webpack bundler plugins, --erasableSyntaxOnly JSDoc syntax, and TypeScript 7.0 (tsgo).
 ---
 

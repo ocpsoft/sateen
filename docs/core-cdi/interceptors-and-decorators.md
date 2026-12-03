@@ -1,5 +1,6 @@
 ---
 title: Method Interceptors & Interface Decorators
+group: Core CDI
 description: Apply cross-cutting MethodInterceptor (intercept and aroundConstruct) subclasses and domain-aware @Decorator() + Delegate<T> chains with zero Proxy overhead.
 ---
 

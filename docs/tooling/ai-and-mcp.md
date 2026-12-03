@@ -1,5 +1,6 @@
 ---
 title: AI Agents, MCP Server & Agent Kit
+group: Tooling & AI
 description: Prime coding agents with proportionality-gated @sateen/agent-kit rules, greenfield design and TestDeployment skills, dynamic sateenAgent plugin discovery, auto-emitted cdi-meta.json, the 7-tool sateen-mcp server, and @sateen/mcp/runtime.
 ---
 

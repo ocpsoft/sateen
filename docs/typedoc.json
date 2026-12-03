@@ -1,13 +1,31 @@
 {
   "$schema": "https://typedoc.org/schema.json",
-  "name": "Sateen CDI Documentation",
+  "name": "Sateen",
   "favicon": "./assets/sateen-mark.svg",
+  "customCss": "./assets/sateen-docs.css",
+  "darkHighlightTheme": "tokyo-night",
+  "lightHighlightTheme": "github-light",
   "hostedBaseUrl": "https://sateen.org",
   "navigationLinks": {
     "GitHub": "https://github.com/ocpsoft/sateen",
     "Issues": "https://github.com/ocpsoft/sateen/issues",
     "OCPsoft": "https://ocpsoft.org"
   },
+  "navigation": {
+    "includeGroups": true,
+    "includeCategories": true,
+    "includeFolders": true
+  },
+  "groupOrder": [
+    "Getting Started",
+    "Core CDI",
+    "Testing",
+    "Official Plugins",
+    "Tooling & AI",
+    "Architecture & Reference",
+    "Modules",
+    "*"
+  ],
   "entryPointStrategy": "expand",
   "entryPoints": [
     "../packages/cdi/src/index.ts",

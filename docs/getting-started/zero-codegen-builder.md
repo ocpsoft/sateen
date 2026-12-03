@@ -1,5 +1,6 @@
 ---
 title: Zero-Codegen Builder & Dual-Mode inject()
+group: Getting Started
 description: Wire type-safe dependency injection with @sateen/cdi/builder (<2 KB, zero build step) using phantom compile-time verification and dual-mode inject().
 ---
 

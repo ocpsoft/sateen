@@ -4,7 +4,7 @@
  */
 
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
+import * as nodeModule from 'node:module';
 import path from 'node:path';
 import { CdiDeploymentError } from '@sateen/cdi';
 import {
@@ -387,6 +387,25 @@ export default config;
       });
       expect(cjsFromTs).toContain('Billing');
 
+      const evaluateTranspiledConfig = (
+        cjsCode: string
+      ): { default?: { containerPrefix?: string }; label?: string } => {
+        const localReq = nodeModule.createRequire(configPath);
+        const exportsObj: Record<string, unknown> = {};
+        const moduleObj: { exports: unknown } = { exports: exportsObj };
+        const fn = new Function('exports', 'require', 'module', cjsCode) as (
+          exp: Record<string, unknown>,
+          req: (id: string) => unknown,
+          mod: { exports: unknown }
+        ) => void;
+        fn(
+          exportsObj,
+          id => (id === '@sateen/cdi/codegen' ? { defineConfig: <T>(x: T): T => x } : localReq(id)),
+          moduleObj
+        );
+        return moduleObj.exports as { default?: { containerPrefix?: string }; label?: string };
+      };
+
       // Fallback to built-in node:module stripTypeScriptTypes + ESM-to-CJS rewrite when typescript is TS 7.0 stub
       const fallbackTranspiler = new TsModuleConfigTranspiler({
         moduleRequire: () => ({ version: '7.0.0' })
@@ -400,29 +419,29 @@ export default makeCfg({
   containerPrefix: typeof pathMod.join === 'function' && typeof defaultPath.sep === 'string' ? 'Stripped' : 'Broken'
 });
 `;
-      const strippedCjs = fallbackTranspiler.transpileToCommonJs(fallbackSource, { filePath: configPath });
-      const localReq = createRequire(configPath);
-      const exportsObj: Record<string, unknown> = {};
-      const moduleObj: { exports: unknown } = { exports: exportsObj };
-      const fn = new Function('exports', 'require', 'module', strippedCjs) as (
-        exp: Record<string, unknown>,
-        req: (id: string) => unknown,
-        mod: { exports: unknown }
-      ) => void;
-      fn(
-        exportsObj,
-        id => (id === '@sateen/cdi/codegen' ? { defineConfig: <T>(x: T): T => x } : localReq(id)),
-        moduleObj
-      );
-      const evaluated = moduleObj.exports as { default?: { containerPrefix?: string }; label?: string };
-      expect(evaluated.label).toBe('stripped');
-      expect(evaluated.default?.containerPrefix).toBe('Stripped');
+      const hasNativeStripTypes =
+        typeof (nodeModule as unknown as { readonly stripTypeScriptTypes?: unknown }).stripTypeScriptTypes ===
+        'function';
+      if (hasNativeStripTypes) {
+        const strippedCjs = fallbackTranspiler.transpileToCommonJs(fallbackSource, { filePath: configPath });
+        const evaluated = evaluateTranspiledConfig(strippedCjs);
+        expect(evaluated.label).toBe('stripped');
+        expect(evaluated.default?.containerPrefix).toBe('Stripped');
+      } else {
+        expect(() => fallbackTranspiler.transpileToCommonJs(fallbackSource, { filePath: configPath })).toThrow(
+          CdiDeploymentError
+        );
+      }
 
-      // Custom stripTypes callback + disabled stripTypes error path
+      // Custom stripTypes callback + disabled stripTypes error path (exercises ESM-to-CJS rewrite on all Node versions)
       const customStripTranspiler = new TsModuleConfigTranspiler({
         moduleRequire: () => ({}),
         stripTypes: src => src.replace(/:\s*string/g, '')
       });
+      const customStrippedCjs = customStripTranspiler.transpileToCommonJs(fallbackSource, { filePath: configPath });
+      const customEvaluated = evaluateTranspiledConfig(customStrippedCjs);
+      expect(customEvaluated.label).toBe('stripped');
+      expect(customEvaluated.default?.containerPrefix).toBe('Stripped');
       expect(
         customStripTranspiler.transpileToCommonJs("export const mode: string = 'custom';", { filePath: configPath })
       ).toContain("exports.mode = 'custom'");

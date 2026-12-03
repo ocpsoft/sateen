@@ -50,6 +50,14 @@ Pull requests are **squash-merged** onto `main`, and PR titles are validated in 
 git config core.hooksPath .githooks
 ```
 
-## Licensing
+## Licensing & Contributor License Agreement (CLA)
 
-By submitting a contribution to this repository, you agree that your contribution is licensed under the [Apache License, Version 2.0](./LICENSE).
+Sateen is licensed under the [Apache License, Version 2.0](./LICENSE).
+
+First-time external contributors are asked to sign the [Sateen Individual Contributor License Agreement (CLA)](./CLA.md) before their pull request can be merged. When you open your first PR, the CLA workflow will prompt you to reply once with:
+
+```text
+I have read the CLA Document and I hereby sign the CLA
+```
+
+You retain copyright ownership of your contributions and only need to sign once.

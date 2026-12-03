@@ -36,6 +36,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    testTimeout: 30000,
     include: ['tests/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',

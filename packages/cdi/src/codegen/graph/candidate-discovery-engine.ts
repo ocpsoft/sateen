@@ -143,7 +143,8 @@ export class CandidateDiscoveryEngine {
     typeIndex: CandidateTypeIndex,
     activeProfiles: ReadonlySet<string> = new Set(),
     genericInterfaceDeclarations: Map<SymbolId, ExposedGenericInterfaceDeclaration> = new Map(),
-    exportedAbstractGenericIds: Set<SymbolId> = new Set()
+    exportedAbstractGenericIds: Set<SymbolId> = new Set(),
+    forcedAlternativePriorities?: ReadonlyMap<SymbolId, number>
   ): void {
     for (const symName of file.typeOnlyDeclarations) {
       const ifaceMeta = file.interfaces.get(symName);
@@ -307,6 +308,7 @@ export class CandidateDiscoveryEngine {
           info: cls,
           customEffects,
           forcedAlternative: forcedAlternatives.has(baseId),
+          forcedAlternativePriority: forcedAlternativePriorities?.get(baseId),
           selfPattern,
           supertypePatterns,
           exposedPatterns,
@@ -370,6 +372,7 @@ export class CandidateDiscoveryEngine {
         exposedTypeIds: exposedTypeExprs.map(formatCanonicalKey),
         exposedTypeNames: exposedTypeExprs.map(formatReadableType),
         forcedAlternative: forcedAlternatives.has(baseId),
+        forcedAlternativePriority: forcedAlternativePriorities?.get(baseId),
         isOpenSpecialization: false,
         substitutions: new Map(),
         specializationArgs: []
@@ -730,6 +733,7 @@ export class CandidateDiscoveryEngine {
       exposedTypeIds: substitutedExposed.map(formatCanonicalKey),
       exposedTypeNames: substitutedExposed.map(formatReadableType),
       forcedAlternative: template.forcedAlternative,
+      forcedAlternativePriority: template.forcedAlternativePriority,
       isOpenSpecialization: true,
       substitutions: new Map(bindings),
       specializationArgs

@@ -153,6 +153,7 @@ export class BeanGraphBuilder {
     const discoveryMode = options.discoveryMode ?? 'smart';
     const defaultUnannotatedScope = options.defaultUnannotatedScope ?? 'dependent';
     const forcedAlternatives = options.forcedAlternatives ?? new Set<SymbolId>();
+    const forcedAlternativePriorities = options.forcedAlternativePriorities;
     const allowedClasses = options.allowedClasses;
     const activeProfiles = new Set<string>(options.profiles ?? []);
     const alternativesConfig = options.alternatives;
@@ -200,7 +201,8 @@ export class BeanGraphBuilder {
         typeIndex,
         activeProfiles,
         genericInterfaceDeclarations,
-        exportedAbstractGenericIds
+        exportedAbstractGenericIds,
+        forcedAlternativePriorities
       );
     }
 

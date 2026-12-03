@@ -199,7 +199,7 @@ export class Jsr365CandidateDisambiguator implements DependencySelector {
     const alternatives = candidates.filter(c => c.effectiveAlternative || c.forcedAlternative);
     if (alternatives.length > 0) {
       const effectivePriority = (c: CandidateClassRecord): number =>
-        c.forcedAlternative && c.effectivePriority === 0 ? 1000 : c.effectivePriority;
+        c.forcedAlternative && c.effectivePriority === 0 ? (c.forcedAlternativePriority ?? 1000) : c.effectivePriority;
       const maxPriority = Math.max(...alternatives.map(effectivePriority));
       return alternatives.filter(c => effectivePriority(c) === maxPriority);
     }

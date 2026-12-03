@@ -38,9 +38,16 @@ export interface InjectionContextCoordinator {
    * Pushes a dynamic token-resolver frame onto the active context stack for zero-codegen instantiation.
    *
    * @param resolveToken - Token resolution callback invoked for `inject(Token, options?)` calls.
-   * @param factory - Synchronous bean instantiation callback.
+   * @param factory - Synchronous bean instantiation callback (`() => new TargetBean(...)`).
    */
   runWithTokenResolver<ResultType>(resolveToken: TokenInjectionResolver, factory: () => ResultType): ResultType;
+
+  /**
+   * Pushes a dynamic token-resolver frame onto the active context stack and returns an idempotent disposer that removes that frame.
+   *
+   * @param resolveToken - Token resolution callback invoked for `inject(Token, options?)` calls while active.
+   */
+  pushTokenResolver(resolveToken: TokenInjectionResolver): () => void;
 
   /**
    * Consumes and evaluates the next field dependency from the innermost active frame.
@@ -73,6 +80,19 @@ class DefaultInjectionContextCoordinator implements InjectionContextCoordinator 
     } finally {
       this.frameStack.pop();
     }
+  }
+
+  public pushTokenResolver(resolveToken: TokenInjectionResolver): () => void {
+    const frame: InjectionFrame = { kind: 'tokenResolver', resolveToken };
+    this.frameStack.push(frame);
+    let active = true;
+    return () => {
+      if (!active) {
+        return;
+      }
+      active = false;
+      this.frameStack.splice(this.frameStack.lastIndexOf(frame), 1);
+    };
   }
 
   public consumeNext<BeanType>(token?: InjectableToken<BeanType>, options?: InjectOptions): BeanType {
@@ -140,6 +160,17 @@ export function withTokenInjectionContext<ResultType>(
   factory: () => ResultType
 ): ResultType {
   return getInjectionCoordinator().runWithTokenResolver(resolveToken, factory);
+}
+
+/**
+ * Activates a dynamic token-resolver frame for {@link inject} across synchronous or asynchronous test/host scopes
+ * and returns an idempotent cleanup callback that removes the pushed frame from the LIFO stack.
+ *
+ * @param resolveToken - Callback resolving a runtime class or `CdiContract` token while this frame is active.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function enterTokenInjectionContext(resolveToken: TokenInjectionResolver): () => void {
+  return getInjectionCoordinator().pushTokenResolver(resolveToken);
 }
 
 /**

@@ -11,6 +11,7 @@ import {
   type ObserverRegistrationOptions
 } from './runtime/event-bus';
 import {
+  enterTokenInjectionContext,
   inject,
   withInjectedMembers,
   withInjectionContext,
@@ -78,6 +79,7 @@ export {
   createNormalScopeProxy,
   createStartupCoordinator,
   definePluginContract,
+  enterTokenInjectionContext,
   getActiveScope,
   getAmbientScopeStorage,
   HierarchicalScopedEventBus,

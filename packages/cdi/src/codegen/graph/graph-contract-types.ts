@@ -446,6 +446,11 @@ export type BuildGraphOptions = {
   readonly forcedAlternatives?: ReadonlySet<SymbolId>;
 
   /**
+   * Optional priority overrides for {@link forcedAlternatives} entries when layered test deployments rank inner alternatives above outer ones.
+   */
+  readonly forcedAlternativePriorities?: ReadonlyMap<SymbolId, number>;
+
+  /**
    * Optional allowlist of root class {@link SymbolId}s restricting deployment membership (used by `TestDeployment.addClasses`).
    */
   readonly allowedClasses?: ReadonlySet<SymbolId>;
@@ -574,6 +579,7 @@ export type CandidateClassRecord = {
   readonly exposedTypeIds: readonly SymbolId[];
   readonly exposedTypeNames: readonly string[];
   readonly forcedAlternative: boolean;
+  readonly forcedAlternativePriority?: number;
   readonly isOpenSpecialization: boolean;
   readonly substitutions: ReadonlyMap<string, CanonicalTypeExpr>;
   readonly specializationArgs: readonly CanonicalTypeExpr[];
@@ -589,6 +595,7 @@ export type OpenGenericTemplate = {
   readonly info: ParsedClassInfo;
   readonly customEffects: ResolvedCustomDecoratorEffects;
   readonly forcedAlternative: boolean;
+  readonly forcedAlternativePriority?: number;
   readonly selfPattern: CanonicalTypeExpr;
   readonly supertypePatterns: readonly CanonicalTypeExpr[];
   readonly exposedPatterns: readonly CanonicalTypeExpr[];

@@ -1,0 +1,14 @@
+node_modules
+.pnpm-store
+.idea
+dist
+coverage
+.turbo
+docs/site
+*.tsbuildinfo
+*.tgz
+*.log
+.DS_Store
+.env
+.env.*
+.local-artifacts-backup

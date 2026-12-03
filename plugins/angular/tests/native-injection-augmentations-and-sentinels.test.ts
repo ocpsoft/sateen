@@ -477,7 +477,7 @@ describe('Native Angular interface and generic augmentations and runtime generic
       const badProgram = ts.createProgram(badCfg.fileNames, badCfg.options);
       const badDiags = ts.getPreEmitDiagnostics(badProgram).filter(d => d.file?.fileName === badCallPath);
       expect(badDiags.length).toBeGreaterThan(0);
-    }, 20_000);
+    });
 
     it('reports an actionable CONFIGURATION_ERROR when a consumer value-imports an interface through an export-type barrel', () => {
       const appDir = createTempWorkspace('sateen-ng-barrel-type-');

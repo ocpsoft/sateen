@@ -63,8 +63,16 @@ export type AllocatedWorkerBuffer = {
 const markedTransferables = new WeakMap<object, readonly Transferable[] | 'AUTO'>();
 
 function isDetachedBuffer(buffer: ArrayBuffer): boolean {
-  const maybeDetached = (buffer as ArrayBuffer & { readonly detached?: boolean }).detached;
-  return maybeDetached === true;
+  if (buffer.byteLength > 0) {
+    return false;
+  }
+  // `ArrayBuffer.prototype.detached` is unavailable on Node 20 (V8 11.3); ECMA-262 `slice` throws TypeError on detached buffers across all engines.
+  try {
+    buffer.slice(0, 0);
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 function collectBufferCandidate(candidate: unknown, seenBuffers: Set<ArrayBuffer>, output: Transferable[]): void {

@@ -184,6 +184,9 @@ describe('@sateen/plugin-worker runtime, memory, serialization, and loopback har
       expect(transferList).toHaveLength(1);
       expect(transferList[0]).toBe(sharedBackingSlab);
 
+      const liveEmptyBuf = new ArrayBuffer(0);
+      expect(extractTransferables(transfer({ empty: liveEmptyBuf }))).toEqual([liveEmptyBuf]);
+
       const explicitBuf = new ArrayBuffer(8);
       const explicitPayload = transfer({ label: 'manual' }, [explicitBuf]);
       expect(extractTransferables(explicitPayload)).toEqual([explicitBuf]);

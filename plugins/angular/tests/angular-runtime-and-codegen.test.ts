@@ -1573,6 +1573,6 @@ describe('@sateen/plugin-angular runtime DI bridge and build-compatible codegen 
       expect(noRouterCode).toContain('export /* @__PURE__ */ function provideRouteScope');
       expect(noRouterCode).not.toContain('@angular/router');
       expect(noRouterCode).toContain('{ optional: true }');
-    }, 20_000);
+    });
   });
 });

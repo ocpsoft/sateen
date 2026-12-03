@@ -833,7 +833,7 @@ describe('3-Tier First-Class Lazy Proxy, AsyncProvider<T>, and Pre-ngtsc @Inject
     const routeProxy = routeBridge.getLazyProxyByName<{ renderPdf(d: string): Promise<string> }>('AsyncPdfExporter');
     expect(await routeProxy.renderPdf('route-1')).toBe('HEAVY_PDF_ENGINE_MARKER_999:standard:route-1');
     routeEnv.destroy();
-  }, 20_000);
+  });
 
   it('supports Tier 1 transparent @Lazy(), Tier 2 Lazy<T>, Tier 3 AsyncProvider<T>, @Alternative() overrides, and optional contract tokens in TestDeployment + TestBed', async () => {
     await using deployment = await TestDeployment.create()

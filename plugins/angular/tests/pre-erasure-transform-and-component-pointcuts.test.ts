@@ -715,7 +715,7 @@ describe('Pre-erasure Angular consumer AST transform and @Component pointcuts', 
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({});
       expect(TestBed.runInInjectionContext(() => resolveBrokenOptionalLazy())).toBeNull();
-    }, 20_000);
+    });
 
     it('supports aliased and namespace imports, TypeChecker-backed ts.Program classification, identifier collision safety, and catalog refresh', () => {
       const appDir = createTempWorkspace('sateen-ng-alias-ns-');

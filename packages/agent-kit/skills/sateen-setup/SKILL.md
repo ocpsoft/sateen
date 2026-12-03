@@ -44,11 +44,11 @@ Ask the user to confirm:
 
 1. Install the confirmed packages with the workspace's package manager (`pnpm`, `npm`, or `yarn`).
 2. Add `"cdi:generate": "sateen generate"`, `"cdi:check": "sateen check"`, and `"cdi:watch": "sateen watch --initial"` scripts (plus `"cdi:spi": "sateen build-spi"` in SPI packages), or register `sateenPlugin`, `sateenEsbuildPlugin`, or `sateenWebpackPlugin` from `@sateen/cdi/bundler` (see `docs/tooling/cli-and-bundlers.md`).
-3. Follow each installed plugin's co-located `node_modules/@sateen/plugin-*/README.md` (and `docs/plugins.md`) to wire framework builders, providers, and test transforms.
+3. Follow each installed plugin's co-located `node_modules/@sateen/plugin-*/README.md` (and `docs/plugins.md`) to wire framework builders, providers, and test transforms. When the user wants zero-token pure-interface/generic `inject<Interface>()` inside `*.test.ts` / `*.spec.ts` files, also register `sateenTestPlugin()` from `@sateen/test-harness/vite` in `vitest.config.ts` or `@sateen/test-harness/jest` in `jest.config.ts`.
 4. If `@sateen/agent-kit` was selected, either register `"node_modules/@sateen"` in `.agents/plugins.json` (Antigravity zero-copy) or run `npx sateen-agents init` (adding `--agents-md` / `--claude-md` when requested). `npx sateen-agents init` automatically discovers installed official and third-party plugins declaring `"sateenAgent"` in their `package.json`, syncing `.agents/rules/sateen-<id>.md` and `.agents/skills/sateen-phased-refactoring/references/migrate-<id>.md`. Add `sateen-agents --check` to CI to detect drift.
 
 ## 4. Verify End-to-End
 
 1. Run `npx sateen generate` (and `npx sateen check` when generated files are committed) followed by `tsc --noEmit`.
 2. When `@sateen/mcp` is installed, run `cdi_get_overview` and `cdi_audit_solid_and_health`.
-3. Run a minimal `TestDeployment.create()` behavioral smoke test (plus framework plugin test harness when applicable) and confirm `npx sateen-agents --check` passes.
+3. Run a minimal `TestDeployment.setup({ classes: [...], alternatives: [...] })` + ambient `inject(...)` behavioral smoke test (plus framework plugin test harness when applicable) and confirm `npx sateen-agents --check` passes.

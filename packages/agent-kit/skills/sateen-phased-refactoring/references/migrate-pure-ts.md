@@ -26,7 +26,7 @@ Do **not** migrate or wrap the following modules into CDI beans:
 ## Phase 3: Real Seam Extraction & `TestDeployment` Safety Nets
 
 1. Keep single-implementation internal classes concrete (`@Singleton() export class OrderPricer`). Extract an `export interface` only where crossing external I/O, a cross-package SPI, `>= 2` real implementations today, or a stateful `@Alternative()` test seam.
-2. Lock each refactored seam with a runner-agnostic `TestDeployment` micro-deployment using real stateful `@Alternative()` fakes (`deployment.resolve({ ... })`, `deployment.recordEvents(...)`, `.expectFailure(...)`) before restructuring internal methods.
+2. Lock each refactored seam with a runner-agnostic `TestDeployment.setup({ classes, alternatives, externals })` suite using ambient `inject(...)`, layered nested `describe()` overrides, and real stateful `@Alternative()` fakes (`TestDeployment.current().recordEvents(...)`, `.expectFailure(...)`) before restructuring internal methods.
 3. Isolate heavy optional subsystems with `@Lazy()` (`Lazy<T>` / `AsyncProvider<T>`, `96505`), isolate independent CLI/worker entrypoints with `@ContainerRoot('<slice>')` + `roots` pruning, and switch environment adapters with `beans.json` + `@Profile(...)`.
 
 ## Phase 4: High-Fan-Out & Cross-Cutting Decomposition

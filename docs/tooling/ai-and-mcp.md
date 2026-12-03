@@ -262,7 +262,7 @@ import { expect, it } from 'vitest';
 it('verifies agent rules are current and captures runtime scope metrics', async () => {
   expect(checkAgentKitFreshness({ rootDir: process.cwd() }).fresh).toBe(true);
 
-  await using deployment = await TestDeployment.create().addClasses(CheckoutService).boot();
+  await using deployment = await TestDeployment.boot({ classes: [CheckoutService] });
   const probe = attachMcpRuntimeProbeSync(deployment.scope!, { mode: 'dev' });
   expect(probe.snapshot().mode).toBe('dev');
   await probe.close();

@@ -11,7 +11,7 @@ Follow the OCPsoft **"Simpler is better."** philosophy whenever authoring or tes
 
 ## 2. Runner-Agnostic TDD (`@sateen/test-harness`)
 - **Pure Logic Directly**: Test pure functions and immutable value objects directly without booting a container.
-- **Micro-Deployments & Stateful Fakes**: Never use `vi.mock()`, `jest.mock()`, `vi.fn()`, `jest.fn()`, or `spyOn()` on DI collaborators. Boot minimal `TestDeployment.create()...boot()` scopes (`await using deployment`, `createCdiTest`, `deployment.resolve({ ... })`, `deployment.recordEvents(...)`, `.expectFailure(...)`) with real stateful `@Alternative()` fakes.
+- **Micro-Deployments, Ambient `inject()` & Stateful Fakes**: Never use `vi.mock()`, `jest.mock()`, `vi.fn()`, `jest.fn()`, or `spyOn()` on DI collaborators. Configure suites with `TestDeployment.setup({ classes, alternatives, externals, slices })` (supporting layered nested `describe()` overrides and automatic teardown) or single-test `await using _ = await TestDeployment.boot({ ... })`, resolve beans via ambient `inject(...)` (with optional `sateenTestPlugin()` / `@sateen/test-harness/jest` for pure-interface `inject<T>()`), use `TestDeployment.current()` for `recordEvents(...)` / `runStartupTasks(...)`, `createCdiTest` for concurrent Vitest tests, and `.expectFailure(...)` for negative wiring with real stateful `@Alternative()` fakes.
 
 ## 3. Installed Plugin Rules, Docs & Live Graph Tools
 - **Plugin-Specific Rules**: Read every installed `.agents/rules/sateen-<id>.md` file synced from installed plugins' `agent/rule.md` manifests via `npx sateen-agents init` (and check `.agents/skills/sateen-phased-refactoring/references/migrate-<id>.md` during migrations).

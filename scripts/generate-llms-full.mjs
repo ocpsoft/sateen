@@ -73,7 +73,9 @@ function generateLlmsArtifacts() {
   }
 
   fs.mkdirSync(siteDirAbs, { recursive: true });
+  fs.mkdirSync(path.join(siteDirAbs, 'docs'), { recursive: true });
   fs.writeFileSync(siteLlmsTxtAbs, `${llmsContent}\n`, 'utf8');
+  fs.writeFileSync(path.join(siteDirAbs, 'docs', 'llms.txt'), `${llmsContent}\n`, 'utf8');
   const fullContent = `${sections.join('\n\n')}\n`;
   fs.writeFileSync(siteLlmsFullAbs, fullContent, 'utf8');
 

@@ -19,7 +19,73 @@ const SITE_DESCRIPTION =
   'Compile-time, type-safe Contexts & Dependency Injection (JSR-365 / Jakarta CDI) for TypeScript with zero reflect-metadata, zero string tokens, mock-free TestDeployment testing, and 100% tree-shakable output across TypeScript 5, 6, and tsgo.';
 
 const docsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = path.resolve(docsDir, '..');
 const assetsDir = path.join(docsDir, 'assets');
+
+const SITE_REWRITES: Record<string, string> = {
+  'docs/index.md': 'index.md',
+  'docs/README.md': 'docs/index.md',
+  'examples/commerce/README.md': 'examples/commerce/index.md',
+  'README.md': 'overview.md',
+  'COMPARISON.md': 'comparison.md',
+  'CLA.md': 'cla.md',
+  'CODE_OF_CONDUCT.md': 'code-of-conduct.md',
+  'CONTRIBUTING.md': 'contributing.md',
+  'SECURITY.md': 'security.md'
+};
+
+function toCleanUrl(rewrittenMdPath: string): string {
+  if (rewrittenMdPath === 'index.md') {
+    return '/';
+  }
+  if (rewrittenMdPath.endsWith('/index.md')) {
+    return `/${rewrittenMdPath.slice(0, -'index.md'.length)}`;
+  }
+  return `/${rewrittenMdPath.replace(/\.md$/, '')}`;
+}
+
+function resolveRewrittenHref(rawHref: string, env: { realPath?: string; relativePath?: string }): string | undefined {
+  if (!rawHref || rawHref.startsWith('#') || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(rawHref) || rawHref.startsWith('//')) {
+    return undefined;
+  }
+
+  const hashIndex = rawHref.indexOf('#');
+  const queryIndex = rawHref.indexOf('?');
+  const splitIndex = hashIndex === -1 ? queryIndex : queryIndex === -1 ? hashIndex : Math.min(hashIndex, queryIndex);
+  const rawPathname = splitIndex === -1 ? rawHref : rawHref.slice(0, splitIndex);
+  const suffix = splitIndex === -1 ? '' : rawHref.slice(splitIndex);
+
+  if (!rawPathname) {
+    return undefined;
+  }
+
+  const sourceRelPath = env.realPath
+    ? path.relative(repoRoot, env.realPath).split(path.sep).join('/')
+    : (env.relativePath ?? '');
+  const sourceDir = sourceRelPath ? path.posix.dirname(sourceRelPath) : '';
+  const resolved = rawPathname.startsWith('/')
+    ? rawPathname.slice(1)
+    : path.posix.normalize(path.posix.join(sourceDir, rawPathname));
+
+  if (resolved === 'LICENSE' || resolved.endsWith('/LICENSE')) {
+    return 'https://github.com/ocpsoft/sateen/blob/main/LICENSE';
+  }
+
+  const normalized = resolved.replace(/\.html$/, '').replace(/\.md$/, '');
+  const rewritten = SITE_REWRITES[`${normalized}.md`];
+  if (rewritten) {
+    return `${toCleanUrl(rewritten)}${suffix}`;
+  }
+  return undefined;
+}
+
+function githubHeadingSlugify(heading: string): string {
+  return heading
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N} _-]/gu, '')
+    .replace(/ /g, '-');
+}
 
 function copyBrandAssetsPlugin() {
   return {
@@ -80,17 +146,7 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: false,
 
-  rewrites: {
-    'docs/index.md': 'index.md',
-    'docs/README.md': 'docs/index.md',
-    'examples/commerce/README.md': 'examples/commerce/index.md',
-    'README.md': 'overview.md',
-    'COMPARISON.md': 'comparison.md',
-    'CLA.md': 'cla.md',
-    'CODE_OF_CONDUCT.md': 'code-of-conduct.md',
-    'CONTRIBUTING.md': 'contributing.md',
-    'SECURITY.md': 'security.md'
-  },
+  rewrites: SITE_REWRITES,
 
   srcExclude: [
     'AGENTS.md',
@@ -183,6 +239,15 @@ export default defineConfig({
       light: 'github-light',
       dark: 'tokyo-night'
     },
+    anchor: {
+      slugify: githubHeadingSlugify
+    },
+    headers: {
+      slugify: githubHeadingSlugify
+    },
+    toc: {
+      slugify: githubHeadingSlugify
+    },
     config(md) {
       const defaultTableOpen =
         md.renderer.rules.table_open ?? ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
@@ -192,6 +257,24 @@ export default defineConfig({
         `<div class="sateen-table-wrap">${defaultTableOpen(tokens, idx, options, env, self)}`;
       md.renderer.rules.table_close = (tokens, idx, options, env, self) =>
         `${defaultTableClose(tokens, idx, options, env, self)}</div>`;
+
+      const defaultLinkOpen =
+        md.renderer.rules.link_open ?? ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
+      md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+        const token = tokens[idx];
+        const href = token?.attrGet('href');
+        if (token && href) {
+          const rewrittenHref = resolveRewrittenHref(href, (env ?? {}) as { realPath?: string; relativePath?: string });
+          if (rewrittenHref) {
+            token.attrSet('href', rewrittenHref);
+            if (rewrittenHref.startsWith('https://')) {
+              token.attrSet('target', '_blank');
+              token.attrSet('rel', 'noreferrer');
+            }
+          }
+        }
+        return defaultLinkOpen(tokens, idx, options, env, self);
+      };
     }
   },
 

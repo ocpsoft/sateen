@@ -131,12 +131,20 @@ function parseDiagnosticCodes() {
 }
 
 function parseVitePressRewrites(configSource) {
-  const rewritesMatch = configSource.match(/rewrites\s*:\s*\{([\s\S]*?)\}/);
-  if (!rewritesMatch) {
+  let rewritesBody = configSource.match(/rewrites\s*:\s*\{([\s\S]*?)\}/)?.[1];
+  if (!rewritesBody) {
+    const refName = configSource.match(/rewrites\s*:\s*([A-Za-z_$][A-Za-z0-9_$]*)/)?.[1];
+    if (refName) {
+      rewritesBody = configSource.match(
+        new RegExp(`const\\s+${escapeRegExp(refName)}[^=]*=\\s*\\{([\\s\\S]*?)\\}`)
+      )?.[1];
+    }
+  }
+  if (!rewritesBody) {
     return [];
   }
   const entries = [];
-  for (const match of rewritesMatch[1].matchAll(/['"]([^'"]+)['"]\s*:\s*['"]([^'"]+)['"]/g)) {
+  for (const match of rewritesBody.matchAll(/['"]([^'"]+)['"]\s*:\s*['"]([^'"]+)['"]/g)) {
     entries.push({ source: match[1], target: match[2] });
   }
   return entries;

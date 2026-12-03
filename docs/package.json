@@ -1,0 +1,33 @@
+{
+  "name": "@sateen/docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeDoc documentation site and guides compiler for @sateen.",
+  "license": "Apache-2.0",
+  "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
+  "type": "module",
+  "scripts": {
+    "build": "typedoc --options typedoc.json && node ../scripts/generate-llms-full.mjs",
+    "check": "biome check typedoc.json package.json",
+    "check:fix": "biome check --write typedoc.json package.json",
+    "verify": "biome check typedoc.json package.json && typedoc --options typedoc.json && node ../scripts/generate-llms-full.mjs",
+    "clean": "rimraf site node_modules"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.15",
+    "@sateen/agent-kit": "workspace:*",
+    "@sateen/cdi": "workspace:*",
+    "@sateen/mcp": "workspace:*",
+    "@sateen/plugin-angular": "workspace:*",
+    "@sateen/plugin-http": "workspace:*",
+    "@sateen/plugin-otel": "workspace:*",
+    "@sateen/plugin-react": "workspace:*",
+    "@sateen/plugin-resilience": "workspace:*",
+    "@sateen/plugin-worker": "workspace:*",
+    "@sateen/test-harness": "workspace:*",
+    "@types/node": "20.19.43",
+    "rimraf": "6.0.1",
+    "typedoc": "0.27.9",
+    "typescript": "5.8.3"
+  }
+}

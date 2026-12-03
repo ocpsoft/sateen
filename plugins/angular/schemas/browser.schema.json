@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "SateenAngularBrowserBuilderSchema",
+  "title": "@sateen/plugin-angular:browser Builder Options",
+  "description": "Accepts all @angular-devkit/build-angular:browser options plus an optional 'cdi' configuration and Webpack delegation block.",
+  "type": "object",
+  "properties": {
+    "cdi": {
+      "type": "object",
+      "description": "Optional @sateen/cdi, @sateen/plugin-angular, custom builder delegation, and Webpack configuration transform options.",
+      "properties": {
+        "delegate": {
+          "description": "Optional custom Angular builder delegate ('@scope/pkg:builderName' or '{ module, export? }') overriding '@angular-devkit/build-angular:browser'.",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[^:]+:.+$"
+            },
+            {
+              "type": "object",
+              "required": ["module"],
+              "properties": {
+                "module": {
+                  "type": "string",
+                  "description": "Package specifier or workspace-relative module path."
+                },
+                "export": {
+                  "type": "string",
+                  "description": "Optional named export inside 'module' (defaults to 'default' or module export)."
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "webpackConfig": {
+          "type": "string",
+          "description": "Optional workspace-relative or package module path exporting '(config, options) => config' chained after applyCdiToWebpackConfig."
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

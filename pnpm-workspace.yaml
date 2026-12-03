@@ -1,0 +1,16 @@
+packages:
+  - packages/*
+  - plugins/*
+  - examples/*
+  - spec-tck
+  - docs
+verifyDepsBeforeRun: false
+allowBuilds:
+  "@biomejs/biome": true
+  "esbuild": true
+onlyBuiltDependencies:
+  - "@biomejs/biome"
+  - "esbuild"
+overrides:
+  tldts: 7.4.2
+  tldts-core: 7.4.2

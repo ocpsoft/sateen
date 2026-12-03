@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "SateenAngularDevServerBuilderSchema",
+  "title": "@sateen/plugin-angular:dev-server Builder Options",
+  "description": "Accepts all @angular-devkit/build-angular:dev-server options plus an optional 'cdi' configuration, delegation, Webpack, and esbuild block.",
+  "type": "object",
+  "properties": {
+    "cdi": {
+      "type": "object",
+      "description": "Optional @sateen/cdi, @sateen/plugin-angular, custom builder delegation, Webpack transform, and esbuild plugin options.",
+      "properties": {
+        "delegate": {
+          "description": "Optional custom Angular builder delegate ('@scope/pkg:builderName' or '{ module, export? }') overriding '@angular-devkit/build-angular:dev-server'.",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[^:]+:.+$"
+            },
+            {
+              "type": "object",
+              "required": ["module"],
+              "properties": {
+                "module": {
+                  "type": "string",
+                  "description": "Package specifier or workspace-relative module path."
+                },
+                "export": {
+                  "type": "string",
+                  "description": "Optional named export inside 'module' (defaults to 'default' or module export)."
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "webpackConfig": {
+          "type": "string",
+          "description": "Optional workspace-relative or package module path exporting '(config, options) => config' chained after applyCdiToWebpackConfig."
+        },
+        "esbuildPlugins": {
+          "type": "array",
+          "description": "Optional workspace-relative or package module paths exporting an esbuild plugin '{ name, setup }' or factory '(options) => plugin' appended after @sateen/plugin-angular.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

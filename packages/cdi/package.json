@@ -1,0 +1,116 @@
+{
+  "name": "@sateen/cdi",
+  "version": "0.1.0",
+  "description": "Compile-time JSR-365 (CDI 2.0) inspired dependency injection container and tree-shakable code generator for TypeScript.",
+  "license": "Apache-2.0",
+  "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
+  "homepage": "https://sateen.ocpsoft.org",
+  "bugs": {
+    "url": "https://github.com/ocpsoft/sateen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ocpsoft/sateen.git",
+    "directory": "packages/cdi"
+  },
+  "keywords": [
+    "cdi",
+    "jsr-365",
+    "jakarta-cdi",
+    "dependency-injection",
+    "ioc",
+    "compile-time-di",
+    "aot",
+    "typescript",
+    "sateen",
+    "ocpsoft"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "sateen": "./bin/sateen.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./builder": {
+      "types": "./dist/builder.d.ts",
+      "import": "./dist/builder.js",
+      "require": "./dist/builder.cjs"
+    },
+    "./codegen": {
+      "types": "./dist/codegen.d.ts",
+      "import": "./dist/codegen.js",
+      "require": "./dist/codegen.cjs"
+    },
+    "./bundler": {
+      "types": "./dist/bundler.d.ts",
+      "import": "./dist/bundler.js",
+      "require": "./dist/bundler.cjs"
+    },
+    "./cli": {
+      "types": "./dist/cli.d.ts",
+      "import": "./dist/cli.js",
+      "require": "./dist/cli.cjs"
+    },
+    "./ts-plugin": {
+      "types": "./dist/ts-plugin.d.ts",
+      "import": "./dist/ts-plugin.js",
+      "require": "./dist/ts-plugin.cjs"
+    },
+    "./beans.schema.json": "./beans.schema.json"
+  },
+  "files": [
+    "beans.schema.json",
+    "bin",
+    "dist",
+    "src",
+    "ts-plugin",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsup && tsc -p tsconfig.build.json",
+    "build:dev": "rimraf dist && tsup && tsc -p tsconfig.build.json",
+    "build:prod": "rimraf dist && tsup --treeshake && tsc -p tsconfig.build.json",
+    "check": "biome check .",
+    "check:fix": "biome check . --write",
+    "format": "biome format .",
+    "format:fix": "biome format . --write",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint . --write",
+    "check-types": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest --watch",
+    "verify": "biome check . && tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.spec.json --noEmit && vitest run && rimraf dist && tsup && tsc -p tsconfig.build.json",
+    "clean": "rimraf dist .turbo node_modules"
+  },
+  "peerDependencies": {
+    "typescript": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "typescript": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.15",
+    "@types/node": "20.19.43",
+    "@vitest/coverage-v8": "3.2.4",
+    "esbuild": "0.28.0",
+    "rimraf": "6.0.1",
+    "tsup": "8.5.0",
+    "typescript": "5.8.3",
+    "vitest": "3.2.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

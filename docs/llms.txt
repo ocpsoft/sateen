@@ -1,0 +1,58 @@
+# Sateen (@sateen/cdi) — Compile-Time JSR-365 / Jakarta CDI for TypeScript
+
+> An OCPsoft Open-Source Project (Apache-2.0) · https://sateen.ocpsoft.org · https://github.com/ocpsoft/sateen
+> Full concatenated corpus: `docs/site/llms-full.txt` (generated alongside `docs/site/llms.txt` by `pnpm --dir docs run build`)
+
+Sateen implements JSR-365 (Jakarta CDI) semantics ahead-of-time in TypeScript with zero reflection (`reflect-metadata` is NOT used), zero string/symbol tokens for interfaces, strict tree-shaking, and full TypeScript 5/6/7 (`tsgo`) compatibility.
+
+## Core Packages (5)
+- `@sateen/cdi` (exports: `.`, `./builder`, `./codegen`, `./bundler`, `./cli`, `./ts-plugin`, `./beans.schema.json`; bin: `sateen`): Runtime decorators (`@Inject`, `@ApplicationScoped`, `@Singleton`, `@RequestScoped`, `@SessionScoped`, `@Dependent`, `@Produces`, `@Disposes`, `@Observes`, `@ObservesAsync`, `@UseInterceptor`, `@Decorator`, `@Alternative`, `@Priority`, `@Specializes`, `@Qualifier`, `@Named`, `@MapKey`, widened `@Lazy`, `@Startup`, `@Profile`, `@Typed`, `@Vetoed`, `@AssistedFactory`, `@ContainerRoot`), `Lazy<T>`, `AsyncProvider<T>`, `createLazyBeanProxy`, `defineContract`, `defineQualifier`, `defineScope`, `defineStartup`, `defineStereotype`, `definePluginContract`, zero-codegen `CdiBuilder` + `dep.lazy(...)` (`/builder`), AOT codegen (`/codegen`), Vite/Rollup/esbuild/Webpack plugins (`/bundler`), CLI (`/cli`), and `tsserver` plugin (`/ts-plugin`).
+- `@sateen/test-harness` (exports: `.`, `./vitest`): Real-DI micro-deployment testing (`TestDeployment.create().addClasses(...).addAlternatives(...).addRoots(...).boot()`), runner-agnostic `deployment.resolve(...)`, deterministic `deployment.recordEvents(...)` (`EventRecorder`), negative `.expectFailure(...)` assertions (with IDE/LSP suppression), and Vitest `createCdiTest` fixtures (`/vitest`) across Vitest, Jest, and `node:test`.
+- `@sateen/lsp` (exports: `.`, `./server`, `./cli`; bin: `sateen-lsp`): Zero-dependency LSP 3.17 companion server (`npx sateen-lsp --stdio`) for live unsaved bean-graph diagnostics (`96501`–`96527`) and 1-click Quick Fixes alongside `tsgo`, VS Code, WebStorm, Neovim, and Zed.
+- `@sateen/mcp` (exports: `.`, `./plugin`, `./runtime`, `./server`, `./cli`; bin: `sateen-mcp`; `cdiExtension`): Buildgen metadata (`cdi-meta.json`), bounded dev/prod runtime telemetry probe, and 7-tool MCP server (`npx sateen-mcp`).
+- `@sateen/agent-kit` (exports: `.`, `./cli`; bin: `sateen-agents`): Proportionality-gated SOLID + JSR-365 rules (≤ 55 lines), greenfield design (`sateen-design-feature`), refactoring, setup, and `TestDeployment` TDD skills, dynamic `"sateenAgent"` plugin discovery, Antigravity plugin bundle (`plugin.json` + `mcp_config.json`), and multi-agent CLI installer (`npx sateen-agents init`).
+
+## Official Plugins (6 — all ship `sateenAgent` rules & migration playbooks)
+- `@sateen/plugin-angular` (exports: `.`, `./builders`, `./builders.json`, `./codegen`, `./jest`, `./testing`, `./vite`, `./zone`): Native pure-interface/generic `inject()`, 3-tier lazy injection (`inject(AsyncLazy)`, `inject<Lazy<T>>()`, `inject<AsyncProvider<T>>()`, `defineLazyContract`, `injectLazy`, `injectLazySignal`), pre-`ngtsc` constructor `@Inject()` + `@Lazy()` and Sateen field `@Inject() @Lazy()` lowering with static import pruning, Angular CLI/Nx builders, `@Component` pointcuts, `@RouteScoped`/`@ComponentScoped`, Zone/Zoneless adapters, Jest/Vitest transforms, and `provideTestDeployment`.
+- `@sateen/plugin-react` (exports: `.`, `./testing`): `<CdiScopeProvider>`, `<StrictMode>`-safe `<CdiChildScope>`, `useBean`, `<Suspense>`-integrated `useLazyBean`, `useCdiScope`, `evictLazyBeanCache`, and `createTestDeploymentWrapper`.
+- `@sateen/plugin-http` (exports: `.`, `./testing`): Zero-dependency Web Standards Fetch/Hono, Fastify, and Express `'request'` scope adapters, graceful `SIGTERM`/`SIGINT` shutdown, and disposable HTTP test clients/servers (`/testing`: `createFetchTestClient`, `createFastifyTestServer`, `createExpressTestServer`).
+- `@sateen/plugin-resilience` (exports: `.`, `./codegen`): `Result<V, E>`, `Throws<T, E>`, `@Retry`, `@Timeout`, `@CircuitBreaker`, `@Fallback`, `VirtualResilienceClock`, and compile-time/IDE `@throws` verification (`96519`).
+- `@sateen/plugin-otel` (exports: `.`): Zero-dependency `@Traced`, `@Metered`, `@Observes` span bridge, and in-memory test recorders (`InMemoryOtelTracer`, `InMemoryOtelMeter`).
+- `@sateen/plugin-worker` (exports: `.`, `./codegen`, `./testing`): `@RemoteWorker` (`singleton`/`pool`/`stateful`), `@Broadcast`, `@SerializableBean`, `Transfer<T>`, `BinaryArena`, RxJS `Observable` streaming, and `createWorkerLoopbackBridge`.
+
+## Idiomatic Rules for Coding Agents
+1. Earn every abstraction: keep pure calculations, mappers, and immutable DTOs as plain functions/`type`s (tested directly without a container), and start with concrete `@Singleton()` classes (`<= 5` ctor deps) until a real boundary, I/O seam, SPI, or `>= 2` implementations justify extracting a pure TypeScript `interface` (never invent string/symbol tokens unless using zero-codegen `CdiBuilder` with `defineContract<T>`).
+2. Never hand-edit generated `src/.cdi/*.gen.ts` or `*.gen.ts` files; regenerate with `npx sateen generate` or bundler plugins (`sateenPlugin`, `sateenEsbuildPlugin`, `sateenWebpackPlugin`).
+3. Pair deferred `@Startup({ phase: 'background' | 'idle' | ... })` (or `delayMs` / `onEvent`) beans with `@Lazy()` so they stay out of the initial synchronous bundle (diagnostic `96525`, unless `{ eagerBundle: true }` is intentional).
+4. Write bean integration tests using `TestDeployment.create().addClasses(...).addAlternatives(...).boot()` with plain stateful fakes instead of ad-hoc mocks (`vi.mock`, `jest.mock`, `spyOn`).
+5. Run `npx sateen-agents init` to install proportionality-gated core rules, skills (`sateen-design-feature`, `sateen-setup`, `sateen-phased-refactoring`, `sateen-tdd-test-deployment`), and auto-discovered `"sateenAgent"` plugin packs, and verify freshness in CI with `npx sateen check && npx sateen-agents --check`.
+
+## Registered Documentation Guides
+- docs/README.md
+- docs/getting-started/quickstart.md
+- docs/getting-started/feature-cookbook.md
+- docs/getting-started/zero-codegen-builder.md
+- docs/getting-started/migration.md
+- docs/core-cdi/injection.md
+- docs/core-cdi/scopes-and-externals.md
+- docs/core-cdi/qualifiers-and-multibindings.md
+- docs/core-cdi/producers-and-disposers.md
+- docs/core-cdi/interceptors-and-decorators.md
+- docs/core-cdi/lifecycle-startup-and-events.md
+- docs/core-cdi/generics-and-bean-types.md
+- docs/core-cdi/lazy-and-code-splitting.md
+- docs/core-cdi/programmatic-lookup-and-proxies.md
+- docs/testing/test-deployment.md
+- docs/plugins.md
+- plugins/angular/docs/guide.md
+- plugins/react/docs/guide.md
+- plugins/http/docs/guide.md
+- plugins/resilience/docs/guide.md
+- plugins/otel/docs/guide.md
+- plugins/worker/docs/guide.md
+- docs/tooling/cli-and-bundlers.md
+- docs/tooling/ide-and-lsp.md
+- docs/tooling/ai-and-mcp.md
+- docs/architecture/incremental-codegen.md
+- docs/architecture/spi-and-extensions.md
+- docs/architecture/modules-and-navigation.md

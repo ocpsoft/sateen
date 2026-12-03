@@ -1,0 +1,106 @@
+{
+  "name": "@sateen/plugin-worker",
+  "version": "0.1.0",
+  "description": "Jakarta EJB-style @RemoteWorker session beans, @SerializableBean DTO hydration, zero-copy Transferable & BinaryArena memory, multiplexed RxJS Observable streaming, and single-pass worker bundle splitting for @sateen.",
+  "license": "Apache-2.0",
+  "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
+  "homepage": "https://sateen.ocpsoft.org",
+  "bugs": {
+    "url": "https://github.com/ocpsoft/sateen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ocpsoft/sateen.git",
+    "directory": "plugins/worker"
+  },
+  "keywords": [
+    "cdi",
+    "jsr-365",
+    "web-worker",
+    "ejb",
+    "rxjs",
+    "typescript",
+    "sateen",
+    "ocpsoft"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "cdi": "./dist/cdi-spi.json",
+  "cdiExtension": "./dist/codegen.cjs",
+  "sateenAgent": {
+    "id": "worker",
+    "rule": "./agent/rule.md",
+    "migrate": "./agent/migrate.md"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./codegen": {
+      "types": "./dist/codegen.d.ts",
+      "import": "./dist/codegen.js",
+      "require": "./dist/codegen.cjs"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js",
+      "require": "./dist/testing.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "agent",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsup && tsc -p tsconfig.build.json && sateen build-spi --output dist/cdi-spi.json",
+    "build:dev": "rimraf dist && tsup && tsc -p tsconfig.build.json && sateen build-spi --output dist/cdi-spi.json",
+    "build:prod": "rimraf dist && tsup --treeshake && tsc -p tsconfig.build.json && sateen build-spi --output dist/cdi-spi.json",
+    "check": "biome check .",
+    "check:fix": "biome check . --write",
+    "format": "biome format .",
+    "format:fix": "biome format . --write",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint . --write",
+    "check-types": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest --watch",
+    "verify": "biome check . && tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.spec.json --noEmit && rimraf dist && tsup && tsc -p tsconfig.build.json && sateen build-spi --output dist/cdi-spi.json && vitest run --coverage",
+    "clean": "rimraf dist coverage .turbo node_modules"
+  },
+  "peerDependencies": {
+    "@sateen/cdi": "workspace:*",
+    "@sateen/test-harness": "workspace:*",
+    "rxjs": ">=7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@sateen/test-harness": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.3.15",
+    "@sateen/cdi": "workspace:*",
+    "@sateen/test-harness": "workspace:*",
+    "@types/node": "20.19.43",
+    "@vitest/coverage-v8": "3.2.4",
+    "esbuild": "0.28.0",
+    "rimraf": "6.0.1",
+    "rxjs": "7.8.2",
+    "tsup": "8.5.0",
+    "typescript": "5.8.3",
+    "vitest": "3.2.4"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

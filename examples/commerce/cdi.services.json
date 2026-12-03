@@ -1,0 +1,10 @@
+{
+  "services": [
+    {
+      "implementation": "LegacyTradeSanctionsScreener",
+      "from": "./src/legacy-compliance-sdk",
+      "provides": ["InternationalCompliance.CustomsScreener"],
+      "scope": "singleton"
+    }
+  ]
+}

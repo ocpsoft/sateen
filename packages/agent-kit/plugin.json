@@ -1,0 +1,13 @@
+{
+  "name": "sateen",
+  "displayName": "@sateen Architecture & Testing Kit",
+  "description": "Proportionality-gated JSR-365 SOLID IoC rules, greenfield design & phased refactoring skills, runner-agnostic TestDeployment TDD workflows, dynamic sateenAgent plugin discovery, and live @sateen/mcp tools.",
+  "version": "0.1.0",
+  "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
+  "suggestedPrompts": [
+    "Design a new @sateen feature using the proportionality gates and Symptom to Capability router",
+    "Set up @sateen and TestDeployment testing in this workspace",
+    "Plan a phased Strangler-Fig @sateen refactoring starting with Do-Not-Touch triage",
+    "Write a runner-agnostic TestDeployment test using stateful @Alternative fakes"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "sateen-mcp": {
+      "command": "npx",
+      "args": ["sateen-mcp", "--allow-workspace-roots"]
+    }
+  }
+}

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="Sateen">
+  <title>Sateen</title>
+  <defs>
+    <linearGradient id="sateen-arm-t" x1="46" y1="54" x2="109" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="46%" stop-color="#2E2780"/>
+      <stop offset="82%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#5548F5"/>
+    </linearGradient>
+    <linearGradient id="sateen-arm-b" x1="82" y1="74" x2="19" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="46%" stop-color="#2E2780"/>
+      <stop offset="82%" stop-color="#4338CA"/>
+      <stop offset="100%" stop-color="#5548F5"/>
+    </linearGradient>
+    <linearGradient id="sateen-fl" x1="24" y1="64" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3E35C4"/>
+      <stop offset="48%" stop-color="#5045EE"/>
+      <stop offset="100%" stop-color="#665CFF"/>
+    </linearGradient>
+    <linearGradient id="sateen-fr" x1="104" y1="64" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6625D4"/>
+      <stop offset="48%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#9558FF"/>
+    </linearGradient>
+    <linearGradient id="sateen-lt" x1="24" y1="58" x2="74" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="32%" stop-color="#9353FF"/>
+      <stop offset="65%" stop-color="#B296FF"/>
+      <stop offset="88%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+    <linearGradient id="sateen-lb" x1="104" y1="70" x2="54" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="32%" stop-color="#9353FF"/>
+      <stop offset="65%" stop-color="#B296FF"/>
+      <stop offset="88%" stop-color="#7DD3FC"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+    <linearGradient id="sateen-st" x1="24" y1="64" x2="76" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="36%" stop-color="#7DD3FC"/>
+      <stop offset="74%" stop-color="#CFFAFE"/>
+      <stop offset="100%" stop-color="#F0FDFF"/>
+    </linearGradient>
+    <linearGradient id="sateen-sb" x1="104" y1="64" x2="52" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="36%" stop-color="#7DD3FC"/>
+      <stop offset="74%" stop-color="#CFFAFE"/>
+      <stop offset="100%" stop-color="#F0FDFF"/>
+    </linearGradient>
+    <linearGradient id="sateen-sh-t" x1="44" y1="44" x2="57" y2="57" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0926" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#0B0926" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sateen-sh-b" x1="84" y1="84" x2="71" y2="71" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0926" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#0B0926" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M 44 44 L 64 64 L 42.76 85.24 L 25.76 68.24 A 6 6 0 0 1 24 64 C 24 60 28 60 34 54 Z" fill="url(#sateen-fl)"/>
+  <path d="M 84 84 L 64 64 L 85.24 42.76 L 102.24 59.76 A 6 6 0 0 1 104 64 C 104 68 100 68 94 74 Z" fill="url(#sateen-fr)"/>
+  <path d="M 44 44 L 58 30 C 64 24 69 14 78 14 L 106.27 14 A 3.2 3.2 0 0 1 108.54 19.46 L 64 64 Z" fill="url(#sateen-arm-t)"/>
+  <path d="M 84 84 L 70 98 C 64 104 59 114 50 114 L 21.73 114 A 3.2 3.2 0 0 1 19.46 108.54 L 64 64 Z" fill="url(#sateen-arm-b)"/>
+  <path d="M 44 44 L 58 30 C 64 24 69 14 78 14 L 83 14 C 74 14 68 24 62 30 L 49 43 L 64 64 Z" fill="url(#sateen-sh-t)"/>
+  <path d="M 84 84 L 70 98 C 64 104 59 114 50 114 L 45 114 C 54 114 60 104 66 98 L 79 85 L 64 64 Z" fill="url(#sateen-sh-b)"/>
+  <path d="M 24 64 C 24 33 44 14 78 14 C 69 14 64 24 58 30 L 34 54 C 28 60 24 60 24 64 Z" fill="url(#sateen-lt)"/>
+  <path d="M 104 64 C 104 95 84 114 50 114 C 59 114 64 104 70 98 L 94 74 C 100 68 104 68 104 64 Z" fill="url(#sateen-lb)"/>
+  <path d="M 24 64 C 24 58.5 27.5 55 33 49.5 L 54.5 28 C 61.5 21 67 14 78 14 C 69 14 64 24 58 30 L 34 54 C 28 60 24 60 24 64 Z" fill="url(#sateen-st)"/>
+  <path d="M 104 64 C 104 69.5 100.5 73 95 78.5 L 73.5 100 C 66.5 107 61 114 50 114 C 59 114 64 104 70 98 L 94 74 C 100 68 104 68 104 64 Z" fill="url(#sateen-sb)"/>
+</svg>

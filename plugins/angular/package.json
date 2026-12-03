@@ -1,0 +1,138 @@
+{
+  "name": "@sateen/plugin-angular",
+  "version": "0.1.0",
+  "description": "Zero-boilerplate Angular DI runtime bridge, lifecycle scopes (@RouteScoped, @ComponentScoped), Zone/Zoneless adapters, build-compatible codegen plugin, and runner-agnostic TestDeployment TestBed integration for @sateen.",
+  "license": "Apache-2.0",
+  "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
+  "homepage": "https://sateen.ocpsoft.org",
+  "bugs": {
+    "url": "https://github.com/ocpsoft/sateen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ocpsoft/sateen.git",
+    "directory": "plugins/angular"
+  },
+  "keywords": [
+    "cdi",
+    "jsr-365",
+    "angular",
+    "dependency-injection",
+    "test-deployment",
+    "typescript",
+    "sateen",
+    "ocpsoft"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "cdi": "./dist/cdi-spi.json",
+  "cdiExtension": "./dist/codegen.cjs",
+  "sateenAgent": {
+    "id": "angular",
+    "rule": "./agent/rule.md",
+    "migrate": "./agent/migrate.md"
+  },
+  "builders": "./builders.json",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./builders": {
+      "types": "./dist/builders.d.ts",
+      "import": "./dist/builders.js",
+      "require": "./dist/builders.cjs"
+    },
+    "./builders.json": "./builders.json",
+    "./codegen": {
+      "types": "./dist/codegen.d.ts",
+      "import": "./dist/codegen.js",
+      "require": "./dist/codegen.cjs"
+    },
+    "./jest": {
+      "types": "./dist/jest.d.ts",
+      "import": "./dist/jest.js",
+      "require": "./dist/jest.cjs"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js",
+      "require": "./dist/testing.cjs"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js",
+      "require": "./dist/vite.cjs"
+    },
+    "./zone": {
+      "types": "./dist/zone.d.ts",
+      "import": "./dist/zone.js",
+      "require": "./dist/zone.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "agent",
+    "builders.json",
+    "schemas",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "rimraf dist && tsup && tsc -p tsconfig.build.json && sateen build-spi --output dist/cdi-spi.json",
+    "build:dev": "rimraf dist && tsup && tsc -p tsconfig.build.json && sateen build-spi --output dist/cdi-spi.json",
+    "build:prod": "rimraf dist && tsup --treeshake && tsc -p tsconfig.build.json && sateen build-spi --output dist/cdi-spi.json",
+    "check": "biome check .",
+    "check:fix": "biome check . --write",
+    "format": "biome format .",
+    "format:fix": "biome format . --write",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint . --write",
+    "check-types": "tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.spec.json --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest --watch",
+    "verify": "biome check . && tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.spec.json --noEmit && rimraf dist && tsup && tsc -p tsconfig.build.json && sateen build-spi --output dist/cdi-spi.json && vitest run --coverage",
+    "clean": "rimraf dist coverage .turbo node_modules"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=16.0.0",
+    "@sateen/cdi": "workspace:*",
+    "@sateen/test-harness": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@sateen/test-harness": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@angular/animations": "20.0.6",
+    "@angular/common": "20.0.6",
+    "@angular/compiler": "20.0.6",
+    "@angular/core": "20.0.6",
+    "@angular/platform-browser": "20.0.6",
+    "@angular/platform-browser-dynamic": "20.0.6",
+    "@biomejs/biome": "2.3.15",
+    "@sateen/cdi": "workspace:*",
+    "@sateen/test-harness": "workspace:*",
+    "@types/node": "20.19.43",
+    "@vitest/coverage-v8": "3.2.4",
+    "esbuild": "0.28.0",
+    "jsdom": "28.1.0",
+    "rimraf": "6.0.1",
+    "rxjs": "7.8.2",
+    "tsup": "8.5.0",
+    "typescript": "5.8.3",
+    "vitest": "3.2.4",
+    "zone.js": "0.15.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

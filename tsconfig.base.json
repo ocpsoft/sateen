@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "sourceMap": true,
+    "noEmit": true,
+    "moduleResolution": "bundler",
+    "module": "ESNext",
+    "target": "ESNext",
+    "strict": true,
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "paths": {
+      "@sateen/lsp": ["./packages/lsp/dist/index.d.ts"],
+      "@sateen/lsp/server": ["./packages/lsp/dist/server.d.ts"],
+      "@sateen/lsp/cli": ["./packages/lsp/dist/cli.d.ts"]
+    }
+  },
+  "exclude": ["${configDir}/dist", "${configDir}/build", "${configDir}/coverage", "${configDir}/node_modules"]
+}

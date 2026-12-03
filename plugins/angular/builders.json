@@ -1,0 +1,20 @@
+{
+  "$schema": "./schemas/builders-manifest.schema.json",
+  "builders": {
+    "application": {
+      "implementation": "./dist/builders/application.cjs",
+      "schema": "./schemas/application.schema.json",
+      "description": "Build an Angular application using @angular/build with @sateen incremental codegen, pre-erasure injection transforms, and @Component pointcuts."
+    },
+    "browser": {
+      "implementation": "./dist/builders/browser.cjs",
+      "schema": "./schemas/browser.schema.json",
+      "description": "Build a browser Angular application using @angular-devkit/build-angular Webpack with @sateen incremental codegen and pre-ngtsc loader transforms."
+    },
+    "dev-server": {
+      "implementation": "./dist/builders/dev-server.cjs",
+      "schema": "./schemas/dev-server.schema.json",
+      "description": "Serve an Angular application in development and HMR mode with automatic @sateen incremental codegen and pre-erasure transforms across Vite/esbuild and Webpack."
+    }
+  }
+}

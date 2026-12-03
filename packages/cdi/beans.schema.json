@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sateen.dev/schemas/beans.schema.json",
+  "title": "@sateen/cdi beans.json Deployment & Bean Archive Descriptor",
+  "description": "Zero-XML TypeScript/JSON deployment descriptor and cross-package Bean Archive marker modeled on Jakarta CDI (JSR-365) beans.xml.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "JSON Schema URI or package specifier (@sateen/cdi/beans.schema.json)."
+    },
+    "discoveryMode": {
+      "type": "string",
+      "enum": ["smart", "annotated", "all", "none"],
+      "default": "smart",
+      "description": "Bean discovery mode for this project or published npm Bean Archive."
+    },
+    "profiles": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true,
+      "description": "Active @Profile(...) environment names enabled for this deployment."
+    },
+    "alternatives": {
+      "description": "Enabled @Alternative classes and/or @Stereotype names.",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "classes": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "uniqueItems": true
+            },
+            "stereotypes": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 },
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "interceptors": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true,
+      "description": "Explicitly enabled MethodInterceptor class names in outermost-to-innermost invocation order."
+    },
+    "decorators": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true,
+      "description": "Explicitly enabled @Decorator class names in outermost-to-innermost wrapping order."
+    },
+    "exclude": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Glob patterns excluded from workspace or Bean Archive source scanning."
+    }
+  }
+}

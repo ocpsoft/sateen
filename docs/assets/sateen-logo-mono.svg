@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 68" fill="none" role="img" aria-label="Sateen">
+  <title>Sateen</title>
+  <g transform="translate(8, 15) scale(0.39) translate(-18.2, -14)">
+    <path d="M 44 44 L 64 64 L 42.76 85.24 L 25.76 68.24 A 6 6 0 0 1 24 64 C 24 60 28 60 34 54 Z" fill="currentColor" fill-opacity="0.72"/>
+    <path d="M 84 84 L 64 64 L 85.24 42.76 L 102.24 59.76 A 6 6 0 0 1 104 64 C 104 68 100 68 94 74 Z" fill="currentColor" fill-opacity="0.72"/>
+    <path d="M 44 44 L 58 30 C 64 24 69 14 78 14 L 106.27 14 A 3.2 3.2 0 0 1 108.54 19.46 L 64 64 Z" fill="currentColor" fill-opacity="0.45"/>
+    <path d="M 84 84 L 70 98 C 64 104 59 114 50 114 L 21.73 114 A 3.2 3.2 0 0 1 19.46 108.54 L 64 64 Z" fill="currentColor" fill-opacity="0.45"/>
+    <path d="M 24 64 C 24 33 44 14 78 14 C 69 14 64 24 58 30 L 34 54 C 28 60 24 60 24 64 Z" fill="currentColor"/>
+    <path d="M 104 64 C 104 95 84 114 50 114 C 59 114 64 104 70 98 L 94 74 C 100 68 104 68 104 64 Z" fill="currentColor"/>
+  </g>
+  <text x="41.7" y="53" fill="currentColor" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="52" font-weight="600" letter-spacing="-1.56">ateen</text>
+</svg>

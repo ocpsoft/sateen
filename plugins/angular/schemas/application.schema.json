@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "SateenAngularApplicationBuilderSchema",
+  "title": "@sateen/plugin-angular:application Builder Options",
+  "description": "Accepts all @angular/build:application options plus an optional 'cdi' configuration and delegation block.",
+  "type": "object",
+  "properties": {
+    "cdi": {
+      "type": "object",
+      "description": "Optional @sateen/cdi, @sateen/plugin-angular, custom builder delegation, and esbuild plugin options.",
+      "properties": {
+        "delegate": {
+          "description": "Optional custom Angular builder delegate ('@scope/pkg:builderName' or '{ module, export? }') overriding '@angular/build:application'.",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[^:]+:.+$"
+            },
+            {
+              "type": "object",
+              "required": ["module"],
+              "properties": {
+                "module": {
+                  "type": "string",
+                  "description": "Package specifier or workspace-relative module path."
+                },
+                "export": {
+                  "type": "string",
+                  "description": "Optional named export inside 'module' (defaults to 'default' or module export)."
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "esbuildPlugins": {
+          "type": "array",
+          "description": "Optional workspace-relative or package module paths exporting an esbuild plugin '{ name, setup }' or factory '(options) => plugin' appended after @sateen/plugin-angular.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

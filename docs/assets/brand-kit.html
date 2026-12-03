@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sateen (@sateen/cdi) — Brand Kit</title>
+  <link rel="icon" type="image/svg+xml" href="./sateen-mark.svg" />
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0b0d17;
+      --surface: #121626;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #475569;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 24px 72px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 32px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 8px 0 6px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    p.lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .card-head code {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    .stage {
+      padding: 44px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .stage-dark {
+      background: #0d1117;
+      color: #f8fafc;
+    }
+
+    .stage-studio {
+      background: #0b0d17;
+      color: #f8fafc;
+    }
+
+    .stage-light {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .caption {
+      font-family: var(--mono);
+      font-size: 11px;
+      opacity: 0.72;
+    }
+
+    .scale-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .scale-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      padding: 20px;
+    }
+
+    .swatch {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .swatch-chip {
+      height: 56px;
+    }
+
+    .swatch-meta {
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .swatch-meta strong {
+      display: block;
+      font-weight: 600;
+    }
+
+    .swatch-meta code {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .specs {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      font-size: 13px;
+    }
+
+    .specs dt {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .specs dd {
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="eyebrow">OCPsoft · @sateen/cdi · Brand Identity System</div>
+      <h1>Sateen Brand Kit</h1>
+      <p class="lead">
+        Canonical vector marks, dark/light iridescent wordmarks (105° satin specular sheen centered on "ee"), monochrome assets, and palette specifications.
+      </p>
+    </header>
+
+    <section>
+      <h2>1 · Primary Wordmark Lockups</h2>
+      <div class="card">
+        <div class="card-head">
+          <strong>Integrated Satin-Fold Wordmark (Adaptive, Dark &amp; Light)</strong>
+          <code>sateen-logo.svg · sateen-logo-dark.svg · sateen-logo-light.svg</code>
+        </div>
+        <div class="split">
+          <div class="stage stage-dark">
+            <img src="./sateen-logo-dark.svg" alt="Sateen dark mode logo" height="68" />
+            <span class="caption">Dark Surface (#0D1117) · sateen-logo-dark.svg</span>
+          </div>
+          <div class="stage stage-light">
+            <img src="./sateen-logo-light.svg" alt="Sateen light mode logo" height="68" />
+            <span class="caption">Light Surface (#FFFFFF) · sateen-logo-light.svg</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2 · Icon Mark &amp; Favicon Scale Test</h2>
+      <div class="card">
+        <div class="card-head">
+          <strong>Standalone Square Mark (180° Symmetric Satin Fold)</strong>
+          <code>sateen-mark.svg · viewBox="0 0 128 128"</code>
+        </div>
+        <div class="split">
+          <div class="stage stage-studio">
+            <div class="scale-row">
+              <div class="scale-item">
+                <img src="./sateen-mark.svg" alt="Sateen mark 96px" width="96" height="96" />
+                <span class="caption">96px</span>
+              </div>
+              <div class="scale-item">
+                <img src="./sateen-mark.svg" alt="Sateen mark 48px" width="48" height="48" />
+                <span class="caption">48px</span>
+              </div>
+              <div class="scale-item">
+                <img src="./sateen-mark.svg" alt="Sateen mark 32px" width="32" height="32" />
+                <span class="caption">32px</span>
+              </div>
+              <div class="scale-item">
+                <img src="./sateen-mark.svg" alt="Sateen mark 16px" width="16" height="16" />
+                <span class="caption">16px</span>
+              </div>
+            </div>
+          </div>
+          <div class="stage stage-light">
+            <div class="scale-row">
+              <div class="scale-item">
+                <img src="./sateen-mark.svg" alt="Sateen mark 96px on light" width="96" height="96" />
+                <span class="caption">96px</span>
+              </div>
+              <div class="scale-item">
+                <img src="./sateen-mark.svg" alt="Sateen mark 48px on light" width="48" height="48" />
+                <span class="caption">48px</span>
+              </div>
+              <div class="scale-item">
+                <img src="./sateen-mark.svg" alt="Sateen mark 32px on light" width="32" height="32" />
+                <span class="caption">32px</span>
+              </div>
+              <div class="scale-item">
+                <img src="./sateen-mark.svg" alt="Sateen mark 16px on light" width="16" height="16" />
+                <span class="caption">16px</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3 · Monochrome Assets</h2>
+      <div class="card">
+        <div class="card-head">
+          <strong>Single-Ink <code style="color:inherit">currentColor</code> Mark &amp; Wordmark</strong>
+          <code>sateen-mark-mono.svg · sateen-logo-mono.svg</code>
+        </div>
+        <div class="split">
+          <div class="stage stage-dark">
+            <svg xmlns="http://www.w3.org/2000/svg" width="180" height="60" viewBox="0 0 202 68" fill="none" role="img" aria-label="Sateen monochrome white">
+              <g transform="translate(8, 15) scale(0.39) translate(-18.2, -14)">
+                <path d="M 44 44 L 64 64 L 42.76 85.24 L 25.76 68.24 A 6 6 0 0 1 24 64 C 24 60 28 60 34 54 Z" fill="currentColor" fill-opacity="0.72" />
+                <path d="M 84 84 L 64 64 L 85.24 42.76 L 102.24 59.76 A 6 6 0 0 1 104 64 C 104 68 100 68 94 74 Z" fill="currentColor" fill-opacity="0.72" />
+                <path d="M 44 44 L 58 30 C 64 24 69 14 78 14 L 106.27 14 A 3.2 3.2 0 0 1 108.54 19.46 L 64 64 Z" fill="currentColor" fill-opacity="0.45" />
+                <path d="M 84 84 L 70 98 C 64 104 59 114 50 114 L 21.73 114 A 3.2 3.2 0 0 1 19.46 108.54 L 64 64 Z" fill="currentColor" fill-opacity="0.45" />
+                <path d="M 24 64 C 24 33 44 14 78 14 C 69 14 64 24 58 30 L 34 54 C 28 60 24 60 24 64 Z" fill="currentColor" />
+                <path d="M 104 64 C 104 95 84 114 50 114 C 59 114 64 104 70 98 L 94 74 C 100 68 104 68 104 64 Z" fill="currentColor" />
+              </g>
+              <text x="41.7" y="53" fill="currentColor" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="52" font-weight="600" letter-spacing="-1.56">ateen</text>
+            </svg>
+            <span class="caption">Mono White (#F8FAFC)</span>
+          </div>
+          <div class="stage stage-light">
+            <svg xmlns="http://www.w3.org/2000/svg" width="180" height="60" viewBox="0 0 202 68" fill="none" role="img" aria-label="Sateen monochrome slate">
+              <g transform="translate(8, 15) scale(0.39) translate(-18.2, -14)">
+                <path d="M 44 44 L 64 64 L 42.76 85.24 L 25.76 68.24 A 6 6 0 0 1 24 64 C 24 60 28 60 34 54 Z" fill="currentColor" fill-opacity="0.72" />
+                <path d="M 84 84 L 64 64 L 85.24 42.76 L 102.24 59.76 A 6 6 0 0 1 104 64 C 104 68 100 68 94 74 Z" fill="currentColor" fill-opacity="0.72" />
+                <path d="M 44 44 L 58 30 C 64 24 69 14 78 14 L 106.27 14 A 3.2 3.2 0 0 1 108.54 19.46 L 64 64 Z" fill="currentColor" fill-opacity="0.45" />
+                <path d="M 84 84 L 70 98 C 64 104 59 114 50 114 L 21.73 114 A 3.2 3.2 0 0 1 19.46 108.54 L 64 64 Z" fill="currentColor" fill-opacity="0.45" />
+                <path d="M 24 64 C 24 33 44 14 78 14 C 69 14 64 24 58 30 L 34 54 C 28 60 24 60 24 64 Z" fill="currentColor" />
+                <path d="M 104 64 C 104 95 84 114 50 114 C 59 114 64 104 70 98 L 94 74 C 100 68 104 68 104 64 Z" fill="currentColor" />
+              </g>
+              <text x="41.7" y="53" fill="currentColor" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="52" font-weight="600" letter-spacing="-1.56">ateen</text>
+            </svg>
+            <span class="caption">Mono Slate (#0F172A)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>4 · Color System &amp; Typography Specs</h2>
+      <div class="card">
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#0B0D17"></div>
+            <div class="swatch-meta"><strong>Studio Obsidian</strong><code>#0B0D17</code></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#1E1B4B"></div>
+            <div class="swatch-meta"><strong>Midnight Indigo</strong><code>#1E1B4B</code></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#4338CA"></div>
+            <div class="swatch-meta"><strong>Royal Indigo</strong><code>#4338CA</code></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#7C3AED"></div>
+            <div class="swatch-meta"><strong>Electric Violet</strong><code>#7C3AED</code></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#38BDF8"></div>
+            <div class="swatch-meta"><strong>Satin Cyan</strong><code>#38BDF8</code></div>
+          </div>
+          <div class="swatch">
+            <div class="swatch-chip" style="background:#E0F9FF"></div>
+            <div class="swatch-meta"><strong>Pearl Sheen</strong><code>#E0F9FF</code></div>
+          </div>
+        </div>
+        <dl class="specs" style="border-top:1px solid var(--border)">
+          <div>
+            <dt>Wordmark Typeface</dt>
+            <dd>Geometric Sans (Inter / SF Pro / system-ui), Weight 600, Tracking −0.03em</dd>
+          </div>
+          <div>
+            <dt>Optical S ↔ a Tuck</dt>
+            <dd>−2px at 52px scale (mark height 0.75× font size, baseline +1px)</dd>
+          </div>
+          <div>
+            <dt>Diagonal Silk Gradient</dt>
+            <dd>105° iridescent specular sweep centered between the "ee" (x=112, spread=73)</dd>
+          </div>
+          <div>
+            <dt>Minimum Clearspace</dt>
+            <dd>0.25× mark height on all sides; minimum mark size 16×16px</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

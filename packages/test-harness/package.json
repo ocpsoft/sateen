@@ -38,6 +38,16 @@
       "types": "./dist/vitest.d.ts",
       "import": "./dist/vitest.js",
       "require": "./dist/vitest.cjs"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js",
+      "require": "./dist/vite.cjs"
+    },
+    "./jest": {
+      "types": "./dist/jest.d.ts",
+      "import": "./dist/jest.js",
+      "require": "./dist/jest.cjs"
     }
   },
   "files": [

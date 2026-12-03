@@ -7,7 +7,9 @@ import {
   defineContract,
   defineScope,
   type EventEmitter,
+  enterTokenInjectionContext,
   Inject,
+  inject,
   Lazy,
   ObservesAsync,
   PreDestroy,
@@ -16,7 +18,7 @@ import {
 } from '@sateen/cdi';
 import { CDI_DIAGNOSTIC_CODES } from '@sateen/cdi/ts-plugin';
 import { TestDeployment } from '@sateen/test-harness';
-import { createCdiTest } from '@sateen/test-harness/vitest';
+import { createCdiTest, TestDeployment as VitestTestDeployment } from '@sateen/test-harness/vitest';
 import { describe, expect, it } from 'vitest';
 
 const RequestScope = defineScope('request');
@@ -258,6 +260,45 @@ describe('TestDeployment Runtime Enrichment: resolve, createCdiTest, recordEvent
         TestDeployment.create().addClasses(TrackedDisposableService).expectFailure('MISSING_BINDING')
       ).rejects.toThrow(/booted successfully/i);
       expect(lifecycleLog.length).toBeGreaterThan(beforeDisposeCount);
+    });
+  });
+
+  describe('enterTokenInjectionContext LIFO stack', () => {
+    it('supports nested and out-of-order idempotent token-context disposal', () => {
+      const exitOuter = enterTokenInjectionContext(() => 'outer' as never);
+      expect(inject(PaymentGatewayContract)).toBe('outer');
+
+      const exitInner = enterTokenInjectionContext(() => 'inner' as never);
+      expect(inject(PaymentGatewayContract)).toBe('inner');
+
+      exitOuter();
+      exitOuter();
+      expect(inject(PaymentGatewayContract)).toBe('inner');
+
+      exitInner();
+      exitInner();
+      expect(inject(PaymentGatewayContract, { optional: true })).toBeUndefined();
+    });
+  });
+
+  describe('nested TestDeployment.setup layering', () => {
+    VitestTestDeployment.setup({
+      classes: [CheckoutService],
+      alternatives: [StripePaymentGateway]
+    });
+
+    it('resolves outer setup alternative via ambient inject()', () => {
+      expect(inject(CheckoutService).checkout(400)).toBe('1:stripe:400');
+    });
+
+    describe('inner describe layered alternative override', () => {
+      VitestTestDeployment.setup({
+        alternatives: [AdyenPaymentGateway]
+      });
+
+      it('outranks outer alternative via forcedAlternativePriorities without ambiguity', () => {
+        expect(inject(CheckoutService).checkout(400)).toBe('1:adyen:400');
+      });
     });
   });
 });

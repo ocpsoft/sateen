@@ -23,12 +23,22 @@ import type {
   TypeResolutionMode,
   ValidatedBeanGraph
 } from '@sateen/cdi/codegen';
+import {
+  getCurrentTestDeployment,
+  isTestDeploymentBuilder,
+  resolveTestTypeContract,
+  setupTestDeployment,
+  type TestDeploymentConfig,
+  type TestDeploymentSetupHandle,
+  type TestDeploymentSetupInput,
+  type TestDeploymentSetupOptions
+} from './ambient-test-deployment';
 import type { EventRecorder } from './event-recorder';
 import type { ExpectedDeploymentFailure } from './failure-expectation';
 import type { RuntimeBeanLoader } from './module-loader';
 import { DefaultTestDeploymentBuilder, HARNESS_SOURCE_DIR } from './test-deployment-builder';
 import type { ResolvedTokenMap, TokenMap } from './token-resolution';
-import type { WorkspaceIndexStrategy } from './workspace-index';
+import { detectCallerTestFile, type WorkspaceIndexStrategy } from './workspace-index';
 
 /**
  * Reusable subsystem preset function that configures classes, SPI packages, alternatives, or externals on a {@link TestDeploymentBuilder}.
@@ -491,7 +501,22 @@ export interface TestDeploymentBuilder {
   validate(): ValidatedBeanGraph;
 
   /**
-   * Validates the deployment, instantiates non-lazy singletons, runs `@PostConstruct` hooks in topological order, and returns the live {@link TestDeployment}.
+   * Returns a cloned builder with additional declarative {@link TestDeploymentConfig} options or a {@link TestDeploymentSlice} layered on top without mutating this builder.
+   *
+   * @param configOrSlice - Additional classes, alternatives, externals, profiles, or reusable slice preset.
+   */
+  extend(configOrSlice: TestDeploymentConfig | TestDeploymentSlice): TestDeploymentBuilder;
+
+  /**
+   * Registers per-test `beforeEach` / `afterEach` lifecycle hooks for this builder inside the enclosing test file or `describe(...)` block,
+   * automatically booting a fresh deployment per test, binding ambient `inject(...)`, and disposing after each test.
+   *
+   * @param options - Optional nesting isolation (`{ isolate: true }`) and explicit runner lifecycle hooks.
+   */
+  setup(options?: TestDeploymentSetupOptions): TestDeploymentSetupHandle;
+
+  /**
+   * Validates the deployment, instantiates non-lazy singletons, runs `@PostConstruct` hooks in topological order, activates ambient `inject(...)`, and returns the live {@link TestDeployment}.
    */
   boot(): Promise<TestDeployment>;
 
@@ -511,14 +536,76 @@ export interface TestDeploymentBuilder {
  */
 export const TestDeployment = {
   /**
-   * Creates a new fluent {@link TestDeploymentBuilder}.
+   * Creates a new fluent {@link TestDeploymentBuilder} optionally pre-populated from a declarative {@link TestDeploymentConfig}.
    *
-   * @param options - Optional workspace root, scan directories, discovery mode, and startup configuration.
+   * @param config - Optional workspace root, scan directories, discovery mode, startup configuration, and declarative classes/alternatives/externals.
    */
-  create(options?: TestDeploymentOptions): TestDeploymentBuilder {
-    return new DefaultTestDeploymentBuilder(options ?? {}, HARNESS_SOURCE_DIR);
+  create(config?: TestDeploymentConfig): TestDeploymentBuilder {
+    return new DefaultTestDeploymentBuilder(config ?? {}, HARNESS_SOURCE_DIR);
+  },
+
+  /**
+   * Immediately boots a {@link TestDeployment} from a declarative {@link TestDeploymentConfig} or existing {@link TestDeploymentBuilder},
+   * activating ambient `inject(...)` until disposed (ideal with `await using deployment = await TestDeployment.boot({ ... })`).
+   *
+   * @param configOrBuilder - Declarative deployment configuration or pre-configured builder.
+   */
+  boot(configOrBuilder: TestDeploymentConfig | TestDeploymentBuilder): Promise<TestDeployment> {
+    if (isTestDeploymentBuilder(configOrBuilder)) {
+      return configOrBuilder.boot();
+    }
+    return new DefaultTestDeploymentBuilder(configOrBuilder, HARNESS_SOURCE_DIR).boot();
+  },
+
+  /**
+   * Registers per-test `beforeEach` / `afterEach` lifecycle hooks at the test file or `describe(...)` level,
+   * booting a fresh isolated {@link TestDeployment} per test, layering nested `describe(...)` setups by default,
+   * binding ambient `inject(...)`, and disposing automatically after each test.
+   *
+   * @param input - Declarative {@link TestDeploymentConfig}, fluent {@link TestDeploymentBuilder}, or factory returning one.
+   * @param options - Optional `{ isolate: true }` opt-out and explicit `{ hooks: { beforeEach, afterEach } }` runner hooks.
+   */
+  setup(input: TestDeploymentSetupInput, options?: TestDeploymentSetupOptions): TestDeploymentSetupHandle {
+    const capturedCallerFile = detectCallerTestFile(new Error().stack, HARNESS_SOURCE_DIR);
+    return setupTestDeployment(
+      input,
+      config =>
+        new DefaultTestDeploymentBuilder(
+          {
+            callerFile: capturedCallerFile,
+            ...config
+          },
+          HARNESS_SOURCE_DIR
+        ),
+      options
+    );
+  },
+
+  /**
+   * Returns the active {@link TestDeployment} for the currently executing test case (set by {@link setup} or {@link boot}).
+   */
+  current(): TestDeployment {
+    return getCurrentTestDeployment();
+  },
+
+  /**
+   * Returns a cached {@link CdiContract} token representing a canonical TypeScript interface or parameterized generic type name.
+   *
+   * @param typeName - Canonical TypeScript interface or parameterized generic name (`'PaymentGateway'`, `'Repository<User>'`).
+   */
+  resolveTypeContract<TargetType>(typeName: string): CdiContract<TargetType> {
+    return resolveTestTypeContract<TargetType>(typeName);
   }
 };
+
+export type {
+  TestDeploymentConfig,
+  TestDeploymentSetupHandle,
+  TestDeploymentSetupInput,
+  TestDeploymentSetupOptions,
+  TestLifecycleHooks
+} from './ambient-test-deployment';
+export { resolveTestTypeContract } from './ambient-test-deployment';
 
 export type { EventRecorder, EventWaitOptions } from './event-recorder';
 export type { ExpectedDeploymentFailure, ExpectedDiagnosticCode } from './failure-expectation';

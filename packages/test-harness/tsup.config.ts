@@ -9,9 +9,11 @@ export default defineConfig([
   {
     entry: {
       index: 'src/index.ts',
-      vitest: 'src/vitest.ts'
+      vitest: 'src/vitest.ts',
+      vite: 'src/vite.ts',
+      jest: 'src/jest.ts'
     },
-    external: ['vitest'],
+    external: ['vitest', 'typescript'],
     format: ['esm'],
     dts: false,
     sourcemap: true,
@@ -37,9 +39,11 @@ export default defineConfig([
   },
   {
     entry: {
-      vitest: 'src/vitest.ts'
+      vitest: 'src/vitest.ts',
+      vite: 'src/vite.ts',
+      jest: 'src/jest.ts'
     },
-    external: ['vitest'],
+    external: ['vitest', 'typescript'],
     format: ['cjs'],
     outExtension: () => ({ js: '.cjs' }),
     dts: false,

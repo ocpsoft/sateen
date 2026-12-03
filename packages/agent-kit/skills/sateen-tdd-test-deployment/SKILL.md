@@ -12,7 +12,7 @@ Act as a Senior Test-Driven Development & JSR-365 Architecture Engineer. Build e
 - NEVER boot `TestDeployment` just to test pure functions, calculations, mappers, parsers, or immutable DTOs—call them directly with plain assertions.
 - NEVER call `vi.mock()`, `jest.mock()`, `vi.fn()`, `jest.fn()`, or `spyOn()` to stub CDI collaborators, and never import runner-specific mocking APIs in test files.
 - NEVER construct ad-hoc `{ provide: Token, useValue: { ... } }` partial object literals in Angular `TestBed` for CDI contracts—always boot a real `TestDeployment` with `.addAlternatives(FakePort)` and pass `provideTestDeployment(deployment)`.
-- NEVER leak container resources across tests—always bind deployment lifecycles with `await using deployment = await TestDeployment.create()...boot()`.
+- NEVER leak container resources across tests—always register suite teardown via `TestDeployment.setup(...)` or bind single-test lifecycles with `await using deployment = await TestDeployment.boot({ ... })` / `TestDeployment.create()...boot()`.
 
 ## 1. Pick the Right Test Level & Define Real Seams
 

@@ -38,15 +38,19 @@ import {
   WorkspaceModuleResolver
 } from '@sateen/cdi/codegen';
 import type ts from 'typescript';
+import {
+  type AmbientDeploymentMetadata,
+  activateAmbientDeployment,
+  type LayeredTestDeploymentBuilder,
+  setupTestDeploymentBuilder,
+  type TestDeploymentConfig,
+  type TestDeploymentSetupHandle,
+  type TestDeploymentSetupOptions,
+  type TestLifecycleHooks
+} from './ambient-test-deployment';
 import { type ExpectedDeploymentFailure, expectDeploymentFailure } from './failure-expectation';
 import { InMemoryGraphExecutor } from './graph-executor';
-import type {
-  ErasedGenericRuntimeToken,
-  TestDeployment,
-  TestDeploymentBuilder,
-  TestDeploymentOptions,
-  TestDeploymentSlice
-} from './index';
+import type { ErasedGenericRuntimeToken, TestDeployment, TestDeploymentBuilder, TestDeploymentSlice } from './index';
 import { type InterceptorSubclassFactory, RuntimeInterceptorSubclassFactory } from './interceptor-proxy-factory';
 import { NodeRuntimeBeanLoader, type RuntimeBeanLoader } from './module-loader';
 import { activateTestDeploymentRoot, buildTestDeploymentStartupWiring } from './startup-executor';
@@ -68,10 +72,11 @@ type BoundExternalEntry = {
 /**
  * Default implementation of {@link TestDeploymentBuilder} executing validated CDI bean graphs in memory.
  */
-export class DefaultTestDeploymentBuilder implements TestDeploymentBuilder {
+export class DefaultTestDeploymentBuilder implements LayeredTestDeploymentBuilder {
   private readonly addedItems: Array<Constructable<unknown> | CdiContract<unknown>> = [];
   private readonly rootItems: Array<Constructable<unknown> | CdiContract<unknown>> = [];
   private readonly alternativeClasses = new Set<ConcreteConstructor>();
+  private readonly alternativePriorities = new Map<ConcreteConstructor, number>();
   private readonly spiPackages: string[] = [];
   private readonly serviceProviders: ServiceProviderDescriptor[] = [];
   private readonly extensions: CdiExtension[] = [];
@@ -88,14 +93,16 @@ export class DefaultTestDeploymentBuilder implements TestDeploymentBuilder {
   private readonly indexStrategy: WorkspaceIndexStrategy;
   private readonly loader: RuntimeBeanLoader;
   private readonly interceptorFactory: InterceptorSubclassFactory;
+  private readonly defaultHooks: TestLifecycleHooks | undefined;
 
   /**
    * Creates a new {@link DefaultTestDeploymentBuilder} configured with `options` and the harness source directory used for caller stack filtering.
    *
-   * @param options - Deployment root, scan directory, discovery, and startup options.
+   * @param options - Deployment root, scan directory, discovery, startup, and declarative binding configuration.
    * @param harnessDir - Canonical directory of the test harness package excluded during caller test-file inference.
+   * @param defaultHooks - Optional default `beforeEach` / `afterEach` hooks bound when calling {@link setup}.
    */
-  public constructor(options: TestDeploymentOptions, harnessDir: string) {
+  public constructor(options: TestDeploymentConfig, harnessDir: string, defaultHooks?: TestLifecycleHooks) {
     this.callerFile = options.callerFile ?? detectCallerTestFile(new Error().stack, harnessDir);
     this.rootDir =
       options.rootDir ?? (this.callerFile !== undefined ? detectNearestProjectRoot(this.callerFile) : process.cwd());
@@ -108,6 +115,115 @@ export class DefaultTestDeploymentBuilder implements TestDeploymentBuilder {
     this.startupMode = options.startupMode ?? 'blocking';
     this.loader = options.loader ?? new NodeRuntimeBeanLoader();
     this.interceptorFactory = new RuntimeInterceptorSubclassFactory();
+    this.defaultHooks = defaultHooks;
+    this.applyConfig(options);
+  }
+
+  public clone(): LayeredTestDeploymentBuilder {
+    const copy = new DefaultTestDeploymentBuilder(
+      {
+        callerFile: this.callerFile,
+        rootDir: this.rootDir,
+        scanDirs: [...this.scanDirs],
+        tsconfig: this.tsconfig,
+        indexStrategy: this.indexStrategy,
+        discoveryMode: this.discoveryMode,
+        defaultUnannotatedScope: this.defaultUnannotatedScope,
+        typeResolution: this.typeResolution,
+        startupMode: this.startupMode,
+        loader: this.loader
+      },
+      HARNESS_SOURCE_DIR,
+      this.defaultHooks
+    );
+    copy.addedItems.push(...this.addedItems);
+    copy.rootItems.push(...this.rootItems);
+    for (const alt of this.alternativeClasses) {
+      copy.alternativeClasses.add(alt);
+    }
+    for (const [alt, priority] of this.alternativePriorities.entries()) {
+      copy.alternativePriorities.set(alt, priority);
+    }
+    copy.spiPackages.push(...this.spiPackages);
+    copy.serviceProviders.push(...this.serviceProviders);
+    copy.extensions.push(...this.extensions);
+    for (const [key, entry] of this.externalValues.entries()) {
+      copy.externalValues.set(key, entry);
+    }
+    copy.activeProfiles = [...this.activeProfiles];
+    return copy;
+  }
+
+  public applyConfig(config: TestDeploymentConfig, alternativePriority?: number): LayeredTestDeploymentBuilder {
+    if (config.slices !== undefined) {
+      this.apply(...config.slices);
+    }
+    if (config.classes !== undefined) {
+      this.addClasses(...config.classes);
+    }
+    if (config.roots !== undefined) {
+      this.addRoots(...config.roots);
+    }
+    if (config.alternatives !== undefined) {
+      this.addAlternatives(...config.alternatives);
+      if (alternativePriority !== undefined) {
+        for (const ctor of config.alternatives) {
+          this.alternativePriorities.set(ctor, alternativePriority);
+        }
+      }
+    }
+    if (config.spiPackages !== undefined) {
+      this.addSpiPackages(...config.spiPackages);
+    }
+    if (config.serviceProviders !== undefined) {
+      this.addServiceProviders(...config.serviceProviders);
+    }
+    if (config.extensions !== undefined) {
+      this.addExtensions(...config.extensions);
+    }
+    if (config.externals !== undefined) {
+      this.bindExternals(config.externals);
+    }
+    if (config.profiles !== undefined) {
+      this.withProfiles(...config.profiles);
+    }
+    return this;
+  }
+
+  public mergeLayer(
+    child: LayeredTestDeploymentBuilder,
+    childAlternativePriority: number
+  ): LayeredTestDeploymentBuilder {
+    const merged = this.clone() as DefaultTestDeploymentBuilder;
+    const childImpl = child as DefaultTestDeploymentBuilder;
+    merged.addClasses(...childImpl.addedItems);
+    merged.addRoots(...childImpl.rootItems);
+    for (const alt of childImpl.alternativeClasses) {
+      merged.addAlternatives(alt);
+      merged.alternativePriorities.set(alt, childImpl.alternativePriorities.get(alt) ?? childAlternativePriority);
+    }
+    merged.addSpiPackages(...childImpl.spiPackages);
+    merged.addServiceProviders(...childImpl.serviceProviders);
+    merged.addExtensions(...childImpl.extensions);
+    for (const [key, entry] of childImpl.externalValues.entries()) {
+      merged.externalValues.set(key, entry);
+    }
+    if (childImpl.activeProfiles.length > 0) {
+      merged.activeProfiles = [...new Set([...merged.activeProfiles, ...childImpl.activeProfiles])];
+    }
+    return merged;
+  }
+
+  public extend(configOrSlice: TestDeploymentConfig | TestDeploymentSlice): TestDeploymentBuilder {
+    const cloned = this.clone();
+    if (typeof configOrSlice === 'function') {
+      return cloned.apply(configOrSlice);
+    }
+    return cloned.applyConfig(configOrSlice, 1100);
+  }
+
+  public setup(options?: TestDeploymentSetupOptions): TestDeploymentSetupHandle {
+    return setupTestDeploymentBuilder(this, options, this.defaultHooks);
   }
 
   public apply(...slices: readonly TestDeploymentSlice[]): TestDeploymentBuilder {
@@ -227,7 +343,11 @@ export class DefaultTestDeploymentBuilder implements TestDeploymentBuilder {
     return expectDeploymentFailure(() => this.boot(), expected);
   }
 
-  public async boot(): Promise<TestDeployment> {
+  public boot(): Promise<TestDeployment> {
+    return this.bootWithMetadata();
+  }
+
+  public async bootWithMetadata(meta?: AmbientDeploymentMetadata): Promise<TestDeployment> {
     const { graph, ctorByBaseSymbolId, spiPackageDirs } = this.compileDeployment();
 
     const runtimeTokenSet = new Set<Constructable<unknown> | CdiContract<unknown>>();
@@ -367,7 +487,7 @@ export class DefaultTestDeploymentBuilder implements TestDeploymentBuilder {
       }
       await rootScope.init();
     }
-    return deployment;
+    return activateAmbientDeployment(deployment, meta);
   }
 
   private compileDeployment(): {
@@ -390,6 +510,7 @@ export class DefaultTestDeploymentBuilder implements TestDeploymentBuilder {
 
     const allowedClassIds = new Set<SymbolId>();
     const forcedAlternativeIds = new Set<SymbolId>();
+    const forcedAlternativePriorities = new Map<SymbolId, number>();
     const ctorByBaseSymbolId = new Map<SymbolId, ConcreteConstructor>();
     const relevantFilesMap = new Map<string, ParsedSourceFile>();
 
@@ -421,6 +542,10 @@ export class DefaultTestDeploymentBuilder implements TestDeploymentBuilder {
       ctorByBaseSymbolId.set(symbolId, ctor);
       if (this.alternativeClasses.has(ctor)) {
         forcedAlternativeIds.add(symbolId);
+        const layerPriority = this.alternativePriorities.get(ctor);
+        if (layerPriority !== undefined) {
+          forcedAlternativePriorities.set(symbolId, layerPriority);
+        }
       }
       const filePart = symbolId.slice(0, symbolId.indexOf('#'));
       seedFiles.push(filePart);
@@ -534,6 +659,7 @@ export class DefaultTestDeploymentBuilder implements TestDeploymentBuilder {
       defaultUnannotatedScope: this.defaultUnannotatedScope,
       allowedClasses: allowedClassIds,
       forcedAlternatives: forcedAlternativeIds,
+      forcedAlternativePriorities: forcedAlternativePriorities.size > 0 ? forcedAlternativePriorities : undefined,
       programmaticExternals: effectiveExternals,
       profiles: this.activeProfiles,
       resolveTypeProgram

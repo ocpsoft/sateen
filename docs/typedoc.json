@@ -2,6 +2,12 @@
   "$schema": "https://typedoc.org/schema.json",
   "name": "Sateen CDI Documentation",
   "favicon": "./assets/sateen-mark.svg",
+  "hostedBaseUrl": "https://sateen.org",
+  "navigationLinks": {
+    "GitHub": "https://github.com/ocpsoft/sateen",
+    "Issues": "https://github.com/ocpsoft/sateen/issues",
+    "OCPsoft": "https://ocpsoft.org"
+  },
   "entryPointStrategy": "expand",
   "entryPoints": [
     "../packages/cdi/src/index.ts",

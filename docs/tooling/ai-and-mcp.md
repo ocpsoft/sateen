@@ -1,10 +1,10 @@
 ---
-title: AI Agents, MCP Server & Agent Kit
+title: AI Agents & MCP
 group: Tooling & AI
-description: Prime coding agents with proportionality-gated @sateen/agent-kit rules, greenfield design and TestDeployment skills, dynamic sateenAgent plugin discovery, auto-emitted cdi-meta.json, the 7-tool sateen-mcp server, and @sateen/mcp/runtime.
+description: Prime coding agents with proportionality-gated @sateen/agent-kit rules, greenfield design and TestDeployment skills, dynamic sateenAgent plugin discovery, auto-emitted cdi-meta.json, the sateen-mcp server, and @sateen/mcp/runtime.
 ---
 
-# AI Agents, MCP Server & Agent Kit
+# AI Agents & MCP
 
 Give coding agents (Google Antigravity, Claude Code, Cursor, Codex, Windsurf) deterministic visibility into your dependency graph without burning context tokens on generated files or over-engineered boilerplate. `@sateen/agent-kit` ships proportionality-gated rules, four on-demand skills, and dynamic `"sateenAgent"` plugin discovery, while `@sateen/mcp` emits progressive-disclosure `cdi-meta.json`, exposes 7 graph/simulation MCP tools, and provides a bounded dev/production runtime probe.
 

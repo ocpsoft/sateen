@@ -1,10 +1,10 @@
 ---
-title: OpenTelemetry Tracing & Metrics Guide
+title: OpenTelemetry
 group: Official Plugins
 description: Zero-dependency OpenTelemetry @Traced and @Metered CDI method interceptors, @Observes event/lifecycle span bridges, and in-memory test recorders for @sateen/cdi.
 ---
 
-# OpenTelemetry Tracing & Metrics (`@sateen/plugin-otel`)
+# OpenTelemetry Tracing & Metrics
 
 Instrumenting TypeScript services with OpenTelemetry usually means scattering `tracer.startActiveSpan(...)`, `try/catch/finally`, and histogram timers across every method—and coupling domain packages directly to `@opentelemetry/api`. `@sateen/plugin-otel` moves tracing and metrics into declarative `@Traced` and `@Metered` CDI interceptors backed by minimal structural contracts that accept real `@opentelemetry/api` `Tracer` and `Meter` instances directly.
 

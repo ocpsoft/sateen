@@ -1,10 +1,10 @@
 ---
-title: Web Worker & RxJS Bridge Guide
+title: Web Workers
 group: Official Plugins
 description: Jakarta EJB-style @RemoteWorker session beans, @SerializableBean hydration, zero-copy Transferable and BinaryArena memory, RxJS Observable streaming, and single-pass worker bundle splitting for @sateen/cdi.
 ---
 
-# Web Worker & RxJS Bridge (`@sateen/plugin-worker`)
+# Web Workers & RxJS Bridge
 
 Offloading heavy search, indexing, PDF rendering, or simulation to Web Workers normally forces you to hand-author `.worker.ts` entrypoints, wire manual message switches without DI, lose class prototypes across `postMessage`, and juggle separate worker-pool libraries. `@sateen/plugin-worker` models the thread boundary after Jakarta EJB + CDI—separating **Remote Session Beans (`@RemoteWorker`, pass-by-proxy)** from **Serializable Value Beans (`@SerializableBean`, pass-by-value)** with full constructor DI inside every worker and zero `node:*` imports in the runtime.
 

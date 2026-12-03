@@ -1,10 +1,10 @@
 ---
-title: Lazy Beans, Code-Splitting & Scoped Entrypoint Slices
-group: Core CDI
+title: Lazy Loading & Code Splitting
+group: Core Concepts
 description: Split heavy beans into dynamic import() chunks across 3 lazy consumption tiers—transparent @Lazy() proxies, explicit Lazy<T>, and universal AsyncProvider<T>—plus @ContainerRoot entrypoint slices.
 ---
 
-# Lazy Beans, Code-Splitting & Scoped Entrypoint Slices
+# Lazy Loading & Code Splitting
 
 Heavy subsystems (PDF/canvas renderers, chart engines, CSV/XLSX exporters) should never inflate your initial synchronous bundle. Sateen splits lazy beans into dynamic `await import(...)` chunks across three ergonomic tiers—from zero-boilerplate transparent proxies on 100%-async contracts to universal `AsyncProvider<T>` handles—while `@ContainerRoot` slices ship only the beans and externals each entrypoint reaches.
 

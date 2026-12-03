@@ -1,0 +1,422 @@
+/*
+ * Copyright 2026 Lincoln Baxter, III
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+:root {
+  --vp-font-family-base: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --vp-font-family-mono: ui-monospace, SFMono-Regular, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Light Palette — Sateen Brand Kit */
+  --vp-c-brand-1: #4338ca;
+  --vp-c-brand-2: #5b21b6;
+  --vp-c-brand-3: #7c3aed;
+  --vp-c-brand-soft: rgba(67, 56, 202, 0.12);
+
+  --vp-c-bg: #ffffff;
+  --vp-c-bg-alt: #f8fafc;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-bg-soft: #f8fafc;
+  --vp-c-border: #e2e8f0;
+  --vp-c-divider: #e2e8f0;
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(105deg, #1e1b4b 0%, #4338ca 34%, #7c3aed 66%, #0284c7 100%);
+  --vp-home-hero-image-background-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(124, 58, 237, 0.28) 0%,
+    rgba(56, 189, 248, 0.2) 48%,
+    transparent 74%
+  );
+  --vp-home-hero-image-filter: blur(56px);
+
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #ffffff;
+  --vp-button-brand-bg: linear-gradient(105deg, #4338ca 0%, #7c3aed 100%);
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #ffffff;
+  --vp-button-brand-hover-bg: linear-gradient(105deg, #3730a3 0%, #6d28d9 100%);
+  --vp-button-brand-active-bg: #4338ca;
+}
+
+.dark {
+  /* Dark Palette — Studio Obsidian + Midnight Indigo + Electric Violet + Satin Cyan */
+  --vp-c-bg: #0b0d17;
+  --vp-c-bg-alt: #0f1323;
+  --vp-c-bg-elv: #121626;
+  --vp-c-bg-soft: #121626;
+  --vp-c-border: rgba(148, 163, 184, 0.16);
+  --vp-c-divider: rgba(148, 163, 184, 0.14);
+
+  --vp-c-text-1: #f1f5f9;
+  --vp-c-text-2: #94a3b8;
+  --vp-c-text-3: #64748b;
+
+  --vp-c-brand-1: #38bdf8;
+  --vp-c-brand-2: #7dd3fc;
+  --vp-c-brand-3: #7c3aed;
+  --vp-c-brand-soft: rgba(56, 189, 248, 0.14);
+
+  --vp-home-hero-name-background: linear-gradient(105deg, #a78bfa 0%, #7c3aed 28%, #38bdf8 68%, #e0f9ff 100%);
+  --vp-home-hero-image-background-image: radial-gradient(
+    circle at 50% 50%,
+    rgba(124, 58, 237, 0.45) 0%,
+    rgba(56, 189, 248, 0.3) 46%,
+    transparent 74%
+  );
+  --vp-home-hero-image-filter: blur(64px);
+
+  --vp-button-brand-text: #f8fafc;
+  --vp-button-brand-bg: linear-gradient(105deg, #4338ca 0%, #7c3aed 65%, #0284c7 100%);
+  --vp-button-brand-hover-bg: linear-gradient(105deg, #4f46e5 0%, #8b5cf6 65%, #38bdf8 100%);
+}
+
+/* Subtle top ambient sheen on dark homepage */
+.dark .VPHome {
+  background-image: radial-gradient(
+    ellipse 80% 42% at 50% -10%,
+    rgba(124, 58, 237, 0.18),
+    rgba(56, 189, 248, 0.06) 46%,
+    transparent 72%
+  );
+  background-repeat: no-repeat;
+}
+
+/* Branded hero mark sizing */
+.VPHero .image-src {
+  max-width: 240px;
+  max-height: 240px;
+}
+
+/* Feature cards — crisp glass hairline + subtle violet hover */
+.VPHome .VPFeature {
+  border: 1px solid var(--vp-c-border);
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.VPHome .VPFeature:hover {
+  border-color: rgba(124, 58, 237, 0.48);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+}
+
+.dark .VPHome .VPFeature:hover {
+  border-color: rgba(56, 189, 248, 0.42);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+}
+
+.VPFeature .details code {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.84em;
+  padding: 0.12em 0.38em;
+  border-radius: 5px;
+  background: var(--vp-code-bg);
+  color: var(--vp-c-brand-1);
+  border: 1px solid var(--vp-c-border);
+}
+
+/* Polished Doc Headers matching the Homepage aesthetic */
+.vp-doc h1 {
+  font-size: 2.2rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  margin-bottom: 1rem;
+}
+
+.vp-doc h1 code,
+.vp-doc h2 code,
+.vp-doc h3 code,
+.vp-doc h4 code {
+  font-size: 0.9em;
+  font-weight: 600;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--vp-c-brand-1);
+}
+
+.vp-doc h2 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  border-top: 1px solid var(--vp-c-divider);
+  margin: 2.5rem 0 1rem;
+  padding-top: 1.5rem;
+}
+
+/* Prevent double horizontal dividers when Markdown already has --- above an h2 */
+.vp-doc hr {
+  margin: 2rem 0;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc hr + h2 {
+  border-top: 0;
+  margin-top: 1.25rem;
+  padding-top: 0;
+}
+
+.vp-doc h3 {
+  font-size: 1.18rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  margin: 1.85rem 0 0.7rem;
+}
+
+/* Keep left sidebar and navbar left-docked on wide / ultrawide viewports */
+@media (min-width: 1440px) {
+  .VPSidebar,
+  .VPNavBar.has-sidebar,
+  .VPContent.has-sidebar,
+  .VPLocalNav.has-sidebar {
+    --vp-layout-max-width: 100vw;
+  }
+}
+
+/* Wider doc container & readable, non-squished tables */
+@media (min-width: 1280px) {
+  .VPDoc.has-aside .content-container {
+    max-width: 920px;
+  }
+
+  .VPDoc .container {
+    max-width: 1360px;
+  }
+}
+
+@media (min-width: 1536px) {
+  .VPDoc.has-aside .content-container {
+    max-width: 1040px;
+  }
+
+  .VPDoc .container {
+    max-width: 1520px;
+  }
+}
+
+.sateen-wide-page .VPDoc.has-aside .content-container {
+  max-width: 1120px;
+}
+
+.vp-doc table {
+  display: table;
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.vp-doc th {
+  white-space: nowrap;
+}
+
+.vp-doc th,
+.vp-doc td {
+  padding: 0.6rem 0.85rem;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.vp-doc td code,
+.vp-doc th code {
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
+}
+
+.sateen-wide-page .vp-doc table {
+  display: block;
+  overflow-x: auto;
+  font-size: 0.86rem;
+}
+
+.sateen-wide-page .vp-doc th:first-child,
+.sateen-wide-page .vp-doc td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 190px;
+  background: var(--vp-c-bg);
+  box-shadow: 1px 0 0 var(--vp-c-divider);
+}
+
+.sateen-wide-page .vp-doc th:nth-child(2),
+.sateen-wide-page .vp-doc td:nth-child(2) {
+  background: var(--vp-c-brand-soft);
+}
+
+.sateen-wide-page .vp-doc td {
+  min-width: 120px;
+}
+
+@media (max-width: 960px) {
+  .vp-doc table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+/* Centered Dynamic Contributors Grid */
+.sateen-contributors-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.vp-doc a.sateen-contributor-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 240px;
+  padding: 1.5rem 1.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--vp-c-border);
+  background: var(--vp-c-bg-soft);
+  text-decoration: none;
+  color: var(--vp-c-text-1);
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.vp-doc a.sateen-contributor-card:hover {
+  border-color: var(--vp-c-brand-1);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+}
+
+.sateen-contributor-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  border: 2px solid var(--vp-c-border);
+  margin-bottom: 0.85rem;
+  object-fit: cover;
+}
+
+.sateen-contributor-name {
+  font-size: 0.98rem;
+  font-weight: 650;
+  color: var(--vp-c-text-1);
+}
+
+.sateen-contributor-role {
+  font-size: 0.82rem;
+  color: var(--vp-c-text-2);
+  margin-top: 0.2rem;
+}
+
+.sateen-contributor-handle {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.78rem;
+  color: var(--vp-c-brand-1);
+  margin-top: 0.35rem;
+}
+
+/* Custom Homepage Sections */
+.sateen-home-section {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 0;
+}
+
+.sateen-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 auto 2.25rem;
+}
+
+.sateen-badges a {
+  display: inline-flex;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.sateen-badges a:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.sateen-badges img {
+  height: 22px;
+  border-radius: 4px;
+}
+
+.sateen-section-header {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 1.75rem;
+}
+
+.sateen-eyebrow {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--vp-c-brand-1);
+  margin-bottom: 0.45rem;
+}
+
+.vp-doc .sateen-section-header h2 {
+  border-top: 0;
+  margin: 0 0 0.5rem;
+  padding-top: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.sateen-section-header p {
+  margin: 0;
+  color: var(--vp-c-text-2);
+  font-size: 0.98rem;
+}
+
+.sateen-quickstart-shell {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.sateen-contributors-cta {
+  text-align: center;
+  margin-top: 1.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.vp-doc a.sateen-contributors-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--vp-c-border);
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-2);
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.vp-doc a.sateen-contributors-pill:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-text-1);
+}

@@ -1,10 +1,10 @@
 ---
-title: Angular Integration Guide
+title: Angular
 group: Official Plugins
 description: Connect framework-free @sateen/cdi services to Angular with two-way DI, @Lazy() Signals, route/component scopes, CLI builders, and runner-agnostic TestBed testing.
 ---
 
-# Angular Integration (`@sateen/plugin-angular`)
+# Angular Integration
 
 Keep your domain services 100% pure TypeScript while injecting interfaces, generic contracts, and `@Lazy()` chunks directly into Angular components with native `inject(...)`. `@sateen/plugin-angular` connects Sateen's compile-time container to Angular's `EnvironmentInjector`, standalone components, lazy routes, Zone.js and Zoneless Signals, Angular CLI / Nx builders, and `TestBed`.
 

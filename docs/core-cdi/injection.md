@@ -1,10 +1,10 @@
 ---
-title: Injection & Member Fields (inject() & @Inject())
-group: Core CDI
+title: Dependency Injection
+group: Core Concepts
 description: Wire dependencies via constructor parameters, constructor-less inject() field initializers, @Inject() fields and initializer methods, and plural arrays.
 ---
 
-# Injection & Member Fields (`inject()` & `@Inject()`)
+# Dependency Injection
 
 Sateen wires constructor parameters in any order and also supports constructor-less member injection via `= inject()` field initializers, `@Inject()` properties, and JSR-365 §3.9 `@Inject()` initializer methods—without requiring TypeScript's `!` definite-assignment assertion.
 

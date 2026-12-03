@@ -1,10 +1,10 @@
 ---
-title: Generics, Stereotypes, Specialization, @Typed & @Vetoed
-group: Core CDI
+title: Generics & Bean Types
+group: Core Concepts
 description: Wire closed and open generic beans without string tokens, package conventions with defineStereotype, specialize superclasses, and control discovery with @Typed and @Vetoed.
 ---
 
-# Generics, Stereotypes, Specialization, `@Typed` & `@Vetoed`
+# Generics & Bean Types
 
 Because TypeScript erases generic type arguments at runtime, reflection-based DI containers collapse `Repository<User>` and `Repository<Order>` onto one token. Sateen resolves full recursive generic type expressions at compile time across module boundaries—alongside JSR-365 stereotypes (`defineStereotype`), `@Specializes()`, `@Typed()`, and `@Vetoed()`.
 

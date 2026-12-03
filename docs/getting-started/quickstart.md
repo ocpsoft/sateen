@@ -1,10 +1,10 @@
 ---
-title: Getting Started & Zero-Config Setup
+title: Quickstart
 group: Getting Started
 description: Install @sateen/cdi, generate a tree-shakable TypeScript DI container with zero config, wire bundlers and frameworks, and test with TestDeployment.
 ---
 
-# Getting Started & Zero-Config Setup
+# Quickstart
 
 Sateen (`@sateen/cdi`) compiles plain TypeScript interfaces and classes into a strongly-typed, zero-reflection DI container (`src/.cdi/index.gen.ts` + per-feature `chunks/*.gen.ts`). No `reflect-metadata`, no `ts-patch`, and no manual `InjectionToken` boilerplate are required.
 
@@ -25,10 +25,63 @@ pnpm add @sateen/cdi
 pnpm add -D @sateen/test-harness typescript
 ```
 
-### 2. Define Plain Interfaces & Beans
+### 2. Say Hello With `@Inject()` & `@Startup()`
+
+Write a plain TypeScript class (no decorator or interface required—Sateen auto-wires it as `@Dependent`) and inject it into a `@Singleton() @Startup()` bean that runs automatically on boot:
 
 ```ts
-// src/welcome.ts
+// src/hello.ts
+import { Inject, PostConstruct, Singleton, Startup } from '@sateen/cdi';
+
+export class Greeter {
+  public greet(name: string): string {
+    return `Hello, ${name}! Welcome to Sateen.`;
+  }
+}
+
+@Singleton()
+@Startup()
+export class HelloApp {
+  @Inject()
+  private readonly greeter!: Greeter;
+
+  @PostConstruct()
+  public sayHello(): void {
+    console.log(this.greeter.greet('World'));
+  }
+}
+```
+
+*(Prefer constructor injection or no `!` assertions? Sateen also wires `constructor(private readonly greeter: Greeter)` automatically and supports `private readonly greeter: Greeter = inject()` — see [Injection & Member Fields](../core-cdi/injection.md).)*
+
+### 3. Generate, Boot & Dispose
+
+Run `npx sateen generate` to emit `src/.cdi/index.gen.ts` (and deterministic `chunks/*.gen.ts` modules), then boot and dispose the container with `await using`:
+
+```ts
+// src/main.ts
+import { bootstrapAppContainer } from './.cdi/index.gen';
+
+await using _app = await bootstrapAppContainer();
+// -> "Hello, World! Welcome to Sateen." (HelloApp ran automatically via @Startup())
+// Leaving the block awaits _app.dispose() and runs @PreDestroy hooks in reverse order.
+```
+
+You never have to pull beans out of the container manually for startup orchestration—though every exported bean is still available directly on the container (e.g. `app.helloApp`) when you need it. For browser bundles or edge workers that only need a single service, import its standalone `resolve*` function so bundlers drop every unreferenced bean:
+
+```ts
+import { createAppScope, resolveHelloApp } from './.cdi/index.gen';
+
+await using scope = createAppScope();
+const helloApp = resolveHelloApp(scope);
+```
+
+### 4. Grow Into Interfaces, Externals & Decorators
+
+Once the minimal container is running, layer in runtime externals (`CdiExternals`), interface `@Decorator()` chains, and unannotated `@Dependent` helpers without changing your call sites:
+
+```ts
+// src/welcome-decorated.ts
 import {
   type CdiExternals,
   Decorator,
@@ -73,42 +126,9 @@ export class GreetingFormatter {
     return `[${this.appName}] Welcome, ${name}!`;
   }
 }
-
-@Singleton()
-export class WelcomeService {
-  public constructor(
-    private readonly formatter: GreetingFormatter,
-    private readonly sender: EmailSender
-  ) {}
-
-  public onboard(email: string, name: string): string {
-    return this.sender.send(email, this.formatter.format(name));
-  }
-}
 ```
 
-### 3. Generate, Boot & Dispose
-
-Run `npx sateen generate` to emit `src/.cdi/index.gen.ts` (and deterministic `chunks/*.gen.ts` modules), then boot and dispose the container with `await using`:
-
-```ts
-// src/main.ts
-import { bootstrapAppContainer } from './.cdi/index.gen';
-
-await using container = await bootstrapAppContainer({ appName: 'Acme' });
-console.log(container.welcomeService.onboard('ada@example.com', 'Ada'));
-// -> "[sent] email:ada@example.com:[Acme] Welcome, Ada!"
-// Leaving the block awaits container.dispose() and runs @PreDestroy hooks in reverse order.
-```
-
-For browser bundles or edge workers that only need a single service, import its standalone `resolve*` function so bundlers drop every unreferenced bean:
-
-```ts
-import { createAppScope, resolveWelcomeService } from './.cdi/index.gen';
-
-await using scope = createAppScope({ appName: 'Acme' });
-const welcomeService = resolveWelcomeService(scope);
-```
+Then pass externals at boot with `await bootstrapAppContainer({ appName: 'Acme' })` (which also awaits any async `@PostConstruct()` hooks and `@Startup()` tasks).
 
 #### Which entrypoint should I call?
 
@@ -362,8 +382,10 @@ npx sateen-mcp --print-mcp-config
 <details>
 <summary>Full runnable example (Antigravity, Claude Code &amp; Cursor MCP configs + built-in skills)</summary>
 
-```json
-// Google Antigravity (.agents/plugins/sateen/mcp_config.json or ~/.gemini/config/mcp_config.json)
+::: code-group
+
+```json [Google Antigravity]
+// .agents/plugins/sateen/mcp_config.json or ~/.gemini/config/mcp_config.json
 {
   "mcpServers": {
     "sateen-mcp": {
@@ -374,8 +396,8 @@ npx sateen-mcp --print-mcp-config
 }
 ```
 
-```json
-// Claude Code (.mcp.json) & Cursor (.cursor/mcp.json)
+```json [Claude Code & Cursor]
+// .mcp.json (Claude Code) or .cursor/mcp.json (Cursor)
 {
   "mcpServers": {
     "sateen-mcp": {
@@ -385,6 +407,8 @@ npx sateen-mcp --print-mcp-config
   }
 }
 ```
+
+:::
 
 Link the bundled skills in `packages/agent-kit/skills/` when onboarding or refactoring:
 - [CDI - Project & Workspace Setup](../../packages/agent-kit/skills/sateen-setup/SKILL.md)

@@ -1,10 +1,10 @@
 ---
-title: HTTP Server & Edge Integration Guide
+title: HTTP & Edge
 group: Official Plugins
 description: Zero-dependency Web Standards Fetch, Hono, Fastify, and Express request-scope adapters plus graceful SIGTERM/SIGINT container shutdown for @sateen/cdi.
 ---
 
-# HTTP Server & Edge Integration (`@sateen/plugin-http`)
+# HTTP & Edge Integration
 
 Every incoming HTTP request needs its own isolated CDI scope for per-request state (caller identity, request IDs, unit-of-work connections) and guaranteed `@PreDestroy()` cleanup when the response finishes or errors. `@sateen/plugin-http` bridges Web Standards Fetch, Hono, Fastify, and Express into `@sateen/cdi` child `'request'` scopes with zero runtime dependencies.
 

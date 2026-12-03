@@ -36,6 +36,9 @@ function collectTargetFiles(dir, out = []) {
     }
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
+      if (entry.name === 'cache' && path.basename(dir) === '.vitepress') {
+        continue;
+      }
       collectTargetFiles(fullPath, out);
       continue;
     }

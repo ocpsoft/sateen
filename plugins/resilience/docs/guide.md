@@ -1,10 +1,10 @@
 ---
-title: Resilience & Checked Throws Guide
+title: Resilience
 group: Official Plugins
 description: Fault-tolerance CDI method interceptors (@Retry, @Timeout, @CircuitBreaker, @Fallback), Result<V, E> helpers, and opt-in compile-time/IDE checked @throws validation for @sateen/cdi.
 ---
 
-# Resilience & Checked `@throws` (`@sateen/plugin-resilience`)
+# Resilience & Checked Throws
 
 Distributed calls fail in predictable ways—transient network blips, slow upstreams, cascading outages, and unhandled domain errors. `@sateen/plugin-resilience` gives you composable CDI fault-tolerance interceptors (`@Retry`, `@Timeout`, `@CircuitBreaker`, `@Fallback`), zero-dependency `Result<Value, Error>` helpers, and opt-in compile-time checked `@throws` verification across `sateen generate` and live IDE buffers.
 

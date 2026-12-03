@@ -1,10 +1,10 @@
 ---
-title: React Integration Guide
+title: React
 group: Official Plugins
 description: Connect framework-free @sateen/cdi containers to React 18/19 with <StrictMode>-safe scopes, synchronous useBean, <Suspense>-integrated useLazyBean, and TestDeployment testing.
 ---
 
-# React Integration (`@sateen/plugin-react`)
+# React Integration
 
 Connect framework-free `@sateen/cdi` containers to React 18/19 component trees without coupling your domain services to React context or custom provider boilerplate. `@sateen/plugin-react` provides `<StrictMode>`-safe root and child scope components, tree-shakable `useBean(...)`, `<Suspense>`-integrated `useLazyBean(...)`, and a runner-agnostic `TestDeployment` test wrapper.
 

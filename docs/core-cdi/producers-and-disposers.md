@@ -1,10 +1,10 @@
 ---
-title: Producers & Disposers (@Produces & @Disposes)
-group: Core CDI
+title: Producers & Disposers
+group: Core Concepts
 description: Expose third-party clients, configuration values, and async resources as CDI beans with @Produces() and clean them up deterministically with @Disposes().
 ---
 
-# Producers & Disposers (`@Produces()` & `@Disposes()`)
+# Producers & Disposers
 
 Third-party SDK clients, connection pools, configuration primitives, and asynchronously opened resources are not classes you own and annotate directly. `@Produces()` exposes methods, getters, or fields as first-class CDI beans, and `@Disposes()` tears them down in reverse dependency order when the owning scope disposes (JSR-365 §3.2–§3.4).
 

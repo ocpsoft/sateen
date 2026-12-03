@@ -1,10 +1,10 @@
 ---
-title: In-Container Testing with TestDeployment
+title: Testing with TestDeployment
 group: Testing
 description: Boot surgical, real-DI micro-deployments in Vitest, Jest, or node:test using @sateen/test-harness without mocks or pre-test codegen.
 ---
 
-# In-Container Testing with `TestDeployment`
+# Testing with `TestDeployment`
 
 Boot real, isolated `@sateen/cdi` dependency slices directly inside **Vitest**, **Jest**, or **`node:test`**—without mocking frameworks and without running `sateen generate` before tests. Declare only the real classes under test, swap external I/O boundaries with plain stateful fakes, and let `await using` tear down every `@PreDestroy` hook automatically.
 
@@ -104,27 +104,91 @@ expect(receipt.status).toBe('settled');
 
 </details>
 
-### 2. Test Enrichment (`createCdiTest` & `deployment.resolve(...)`)
+### 2. Declarative `TestDeployment.setup(...)`, Layered Nesting & Ambient `inject(...)`
 
-Destructure strongly typed beans and `CdiContract` tokens in one call across Vitest, Jest, and `node:test` with `deployment.resolve(...)` (also available on child scopes via `scopedCtx.resolve(...)`). In Vitest suites, import `createCdiTest` from `@sateen/test-harness/vitest` to boot a fresh isolated `TestDeployment` per test, inject resolved fixtures directly into test callbacks, and dispose automatically in `finally`.
+Register isolated per-test container setup once at the **file top-level** or inside any **`describe(...)`** block with `TestDeployment.setup(...)`, then inject beans directly inside plain `it(...)` blocks with `inject(...)` from `@sateen/cdi`. Nested `describe(...)` calls **inherit and layer** on top of outer setups by default (inner `alternatives` cleanly outrank outer alternatives while preserving sibling fakes; opt out with `{ isolate: true }`), and single-test overrides can call `await using _deployment = await TestDeployment.boot({ ... })`.
 
 ```ts
-const cdiTest = createCdiTest(
-  () => TestDeployment.create().apply(billingSlice).addAlternatives(FakePaymentGateway).boot(),
-  { checkout: CheckoutService, gateway: PaymentGateway }
-);
+import { inject } from '@sateen/cdi';
+import { TestDeployment } from '@sateen/test-harness/vitest';
 
-cdiTest('charges order via CDI fixtures', ({ checkout, gateway }) => {
-  expect(checkout.chargeOrder('ord-1', 2500).reference).toBe('fake:ord-1');
-  expect(gateway).toBeInstanceOf(FakePaymentGateway);
+describe('CheckoutService', () => {
+  TestDeployment.setup({
+    classes: [CheckoutService, LoyaltyDiscountRule],
+    alternatives: [FakeClock, FakePaymentGateway],
+    externals: { taxBasisPoints: 800 }
+  });
+
+  it('charges order through FakePaymentGateway', () => {
+    const receipt = inject(CheckoutService).chargeOrder('ord-1', 2500);
+    expect(receipt.reference).toBe('fake:ord-1');
+    expect(inject(FakePaymentGateway).charges).toHaveLength(1);
+  });
+
+  describe('when payment is declined', () => {
+    // Inherits CheckoutService, LoyaltyDiscountRule, FakeClock, and externals;
+    // DecliningPaymentGateway cleanly outranks FakePaymentGateway
+    TestDeployment.setup({
+      alternatives: [DecliningPaymentGateway]
+    });
+
+    it('surfaces PaymentDeclinedError', () => {
+      expect(() => inject(CheckoutService).chargeOrder('ord-2', 2500)).toThrow();
+    });
+  });
 });
 ```
 
+#### Optional Pure-Interface `inject<Interface>()` in Tests (`@sateen/test-harness/vite` & `/jest`)
+
+Without any build plugin, `inject(ConcreteClass)` and `inject(ContractToken)` work in every runner. Add the optional 1-line Vite/Vitest plugin (`sateenTestPlugin()` from `@sateen/test-harness/vite`) or `ts-jest` transformer (`@sateen/test-harness/jest`) to inject **pure TypeScript interfaces and parameterized generics with zero `defineContract` tokens**:
+
+::: code-group
+
+```ts [vitest.config.ts]
+import { sateenTestPlugin } from '@sateen/test-harness/vite';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  plugins: [sateenTestPlugin()]
+});
+```
+
+```ts [jest.config.ts]
+export default {
+  transform: {
+    '^.+\\.tsx?$': ['ts-jest', { astTransformers: { before: ['@sateen/test-harness/jest'] } }]
+  }
+};
+```
+
+```ts [checkout.test.ts]
+import { inject } from '@sateen/cdi';
+import type { PaymentGateway, Repository, User } from '../src/billing';
+
+it('injects pure interfaces and parameterized generics with zero tokens', () => {
+  const gateway = inject<PaymentGateway>();
+  const users = inject<Repository<User>>();
+  expect(gateway).toBeDefined();
+  expect(users).toBeDefined();
+});
+```
+
+:::
+
 <details>
-<summary>Full runnable examples (Vitest createCdiTest + runner-agnostic deployment.resolve)</summary>
+<summary>Full runnable examples (Vitest createCdiTest, runner-agnostic deployment.resolve &amp; TestDeployment.boot)</summary>
 
 ```ts
-// Vitest fixture enrichment (@sateen/test-harness/vitest)
+// Single-test ambient override (Vitest, Jest, or node:test)
+await using _deployment = await TestDeployment.boot({
+  classes: [CheckoutService, LoyaltyDiscountRule],
+  alternatives: [FakePaymentGateway],
+  externals: { taxBasisPoints: 800 }
+});
+expect(inject(CheckoutService).chargeOrder('ord-9', 1200).reference).toBe('fake:ord-9');
+
+// Vitest fixture enrichment (@sateen/test-harness/vitest) for concurrent tests
 import { TestDeployment } from '@sateen/test-harness';
 import { createCdiTest } from '@sateen/test-harness/vitest';
 import { expect } from 'vitest';

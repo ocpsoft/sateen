@@ -1,10 +1,10 @@
 ---
-title: Incremental Codegen, HMR & Monorepo Scale
+title: Incremental Codegen
 group: Architecture & Reference
 description: Understand Sateen's rootDir-aware .cdi/ chunked output, two-tier incremental AST cache, ~2 ms method-body HMR short-circuiting, and Turborepo/pnpm monorepo caching.
 ---
 
-# Incremental Codegen, HMR & Monorepo Scale
+# Incremental Codegen
 
 `@sateen/cdi` keeps compile-time dependency injection instantaneous even in multi-thousand-file monorepos—emitting deterministic feature-folder chunks under `.cdi/` without scattering `.gen.ts` shadow files next to domain code or triggering redundant bundler rebuild loops.
 

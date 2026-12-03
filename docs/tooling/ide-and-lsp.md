@@ -1,10 +1,10 @@
 ---
-title: IDE Diagnostics, tsserver Plugin & @sateen/lsp
+title: IDE & Language Server
 group: Tooling & AI
-description: Get live unsaved CDI bean-graph diagnostics (96501–96527), TestDeployment test squiggles, 1-click Quick Fixes, and hybrid TypeChecker resolution across TypeScript 5, 6, and 7 (tsgo).
+description: Get live unsaved CDI bean-graph diagnostics, TestDeployment test squiggles, 1-click Quick Fixes, and hybrid TypeChecker resolution across TypeScript 5, 6, and 7 (tsgo).
 ---
 
-# IDE Diagnostics, `tsserver` Plugin & `@sateen/lsp`
+# IDE & Language Server
 
 Catch missing bindings, circular dependencies, captive scopes, `@Lazy()` leaks, `@Startup()` errors, and unused `TestDeployment` bindings **as you type on unsaved buffers**—before saving or running a build. Both `@sateen/cdi/ts-plugin` (for TypeScript 5/6 `tsserver`) and `@sateen/lsp` (for TypeScript 7.0 `tsgo` and multi-LSP editors) share the same protocol-neutral `CdiIdeDiagnosticsSession` engine.
 

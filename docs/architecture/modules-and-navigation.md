@@ -1,10 +1,10 @@
 ---
-title: ES Modules, Namespaces, instanceof & IDE Navigation
+title: Modules & Navigation
 group: Architecture & Reference
 description: How Sateen resolves ES module barrels and TypeScript namespaces, preserves instanceof semantics across interceptors and decorators, and supports direct F12 Go-to-Definition.
 ---
 
-# ES Modules, Namespaces, `instanceof` & IDE Navigation
+# Modules & Navigation
 
 `@sateen/cdi` traces symbols cleanly across ES module barrels (`export *`, `export * as`), nested TypeScript `namespace` declarations, and aliased imports while preserving predictable `instanceof` behavior and one-click IDE "Go to Definition" (`F12` / `Cmd+Click`) into real `.ts` sources.
 

@@ -1,10 +1,10 @@
 ---
-title: Programmatic Lookup, Normal-Scope Proxies & Dynamic Plugins
-group: Core CDI
+title: Dynamic Lookup & Proxies
+group: Core Concepts
 description: Resolve beans dynamically with Instance<T>, inspect callers via InjectionPoint, bridge request/tenant scopes with normal-scope client proxies, and register runtime plugins.
 ---
 
-# Programmatic Lookup (`Instance<T>`), Normal-Scope Proxies & Dynamic Plugins
+# Dynamic Lookup & Proxies
 
 When static constructor injection isn't enough—selecting an exporter at runtime, destroying `@Dependent` buffers early, inspecting caller metadata, forwarding `@Singleton` calls into concurrent request/tenant scopes, or hot-loading post-compile plugins—Sateen provides JSR-365 `Instance<T>`, `InjectionPoint`, ambient normal-scope proxies, and `registerPlugin`.
 

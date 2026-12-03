@@ -1,6 +1,7 @@
 ---
 title: Framework Comparison & Architectural Trade-Offs
 group: Architecture & Reference
+pageClass: sateen-wide-page
 description: Side-by-side comparison of Sateen (@sateen/cdi) against InversifyJS, TSyringe, TypeDI, NestJS, Angular DI, Needle DI, Awilix, Brandi, iti, Effect, and @wessberg/di.
 ---
 
@@ -28,55 +29,137 @@ TypeScript erases `interface` declarations, `type` aliases, and generic type par
 
 ## 2. Side-by-Side Feature Matrix
 
-### A. Type System, Injection Ergonomics, Qualifiers & Compiler Compatibility
+> **Legend:** `✅` Native / first-class support · `🟡` Partial or manual boilerplate required · `❌` Not built-in (requires external library or pattern). Each category is split into two focused tables—**Decorator & Enterprise DI** and **Modern Token, Functional & AOT DI**—for quick side-by-side scanning.
 
-| Capability | `@sateen` | `InversifyJS` (v7) | `TSyringe` | `TypeDI` | `NestJS` | `Angular` DI | `Needle DI` | `Awilix` | `Brandi` | `iti` | `Effect` (`Layer`) | `@wessberg/di` |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Inject pure `interface` without manual runtime token** | **Yes** (static type in CDI beans & Angular `inject(Contract)` via `@sateen/plugin-angular`; optional `defineContract<T>` for `CdiBuilder` / React) | No (`Symbol` / string ID + `@inject`) | No (`@inject` token) | No (`new Token<T>()` + `@Inject`) | No (symbol/string/abstract class token) | No (`new InjectionToken<T>()`) | No (`InjectionToken<T>`) | By param/cradle property name (not static type) | No (`token<T>()`) | By container key name | No (`Context.Tag` / `Context.Service` class) | Yes (`tsc` transformer) |
-| **Parameterized generics (`Repo<User>` vs `Repo<Order>`)** | **Yes** (distinct canonical bindings in CDI beans & Angular `inject(Repo<Order>)`) | Manual per-type tokens | Manual per-type tokens | Manual per-type `Token`s | Manual per-type tokens | Manual per-type `InjectionToken`s | Manual per-type tokens | Manual distinct cradle keys | Manual per-type tokens | Manual distinct keys | Manual distinct `Tag`s / factory functions | Yes |
-| **Open generic beans (`class Cache<T> implements Store<T>`)** | **Yes** (auto-specialized per `T` + open `@Decorator<T>`) | No | No | No | No | No | No | No | No | Manual generic factory fn | Manual generic `Layer` fn | Partial |
-| **Utility / mapped / indexed-access types (`Pick<...>`, `Cfg['db']`)** | **Yes** (`hybrid` `TypeChecker` mode) | Manual token | Manual token | Manual `Token` | Manual token | Manual `InjectionToken` | Manual token | Manual key | Manual token | Yes (factory return inference) | Manual `Tag` | Partial (`TypeChecker`) |
-| **Inject unannotated concrete classes** | **Yes** (auto `@Dependent`) | No (`@injectable()` required) | Constructor consumers need `@injectable()` | `@Service()` or `Container.set` | `@Injectable()` or module provider | `@Injectable()` or provider entry | `@injectable()` or explicit bind | Yes (`asClass`) | Needs `injected(...)` registration | Yes (`new` inside `.add()`) | Plain classes wrapped in `Layer` | Yes |
-| **Injection styles supported** | Unordered ctor, `@Inject()` initializer methods, ctor-less `= inject()` / `inject(Contract)` (incl. `#private`), `@Inject()` / JSDoc field | Ctor `@inject` + property `@inject` | Ctor `@inject` only | Ctor + `@Inject()` property | Ctor + `@Inject()` property | Ctor + `inject(Token)` field/fn | Ctor default `= inject(Token)` + field `inject()` | Cradle proxy object (`PROXY`) or param names (`CLASSIC`) | Positional `injected(Class, ...tokens)` | Factory `(ctx) => ...` | `yield* Tag` in `Effect.gen` / `Layer` | Ctor via `tsc` transform |
-| **Qualifiers, `@Alternative` precedence & `@Profile` pruning** | `Named<T, 'x'>`, composable multi-qualifiers `Qualified<T, readonly [...]>` + `@Nonbinding`, `@Primary`, `@Alternative` + `@Priority`, `@Specializes`, compile-time `@Profile(...)` | `@named`, `@tagged`, `.when(...)` predicates | Distinct tokens | Named string IDs / `Token`s | Distinct tokens + runtime conditional modules | Distinct `InjectionToken`s + provider overrides | Distinct `InjectionToken`s | Distinct cradle keys | Distinct `token<T>()` instances | Distinct keys + `.upsert()` | Distinct `Tag`s + `Layer` composition | Last registration wins |
-| **Requires `reflect-metadata` + `emitDecoratorMetadata`** | **No** (0 runtime deps) | **Yes** | **Yes** | **Yes** | **Yes** (or Nest CLI plugin) | **No** (uses AOT `ɵfac`) | **No** | **No** | **No** | **No** | **No** | **No** |
-| **Standard TC39 Stage 3 decorators** | **Yes** (plus legacy & JSDoc) | Legacy `experimentalDecorators` required for param/metadata | Legacy `experimentalDecorators` required | Legacy `experimentalDecorators` required | Legacy `experimentalDecorators` required | Angular compiler transform | **Yes** (native Stage 3 `@injectable` + `inject()`) | No decorators used | No decorators used | No decorators used | No decorators used | No decorators used |
-| **`--erasableSyntaxOnly` & Node native type-stripping** | **Yes** (`/** @singleton */` JSDoc + `inject()` / `CdiBuilder`) | No (decorators + metadata emit) | No (decorators + metadata emit) | No (decorators + metadata emit) | No (decorators + metadata emit) | No (Angular AOT required) | Stage 3 decorators require transpilation until native JS engine support | Yes | Yes | Yes | Yes | No (requires `tsc` transformer) |
-| **`esbuild` / `swc` / Vite / `tsgo` (TS 7) compatibility** | **Full** (plain `.gen.ts` or `CdiBuilder`; no `emitDecoratorMetadata`) | Requires transpiler `emitDecoratorMetadata` (`tsgo` ports it; `esbuild` omits it without plugins) | Same `emitDecoratorMetadata` constraint | Same `emitDecoratorMetadata` constraint | Works with `tsc` / `tsgo` or `@swc/core` decorator metadata | Angular CLI (`esbuild` + `ngtsc`) | Full (standard Stage 3 + default param `inject()`) | Full (`CLASSIC` breaks if minifier mangles param names) | Full | Full | Full | Locked to `tsc` + `ts-patch` / `ttypescript` |
+### A. Type System, Injection Ergonomics & Compiler Compatibility
+
+#### vs. Decorator & Enterprise DI
+
+| Capability | `@sateen` | `InversifyJS` (v7) | `TSyringe` | `TypeDI` | `NestJS` | `Angular` DI |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Token-free `interface` injection** | **✅ Native** | ❌ Symbol / string | ❌ Token | ❌ `Token<T>` | ❌ Token / abstract class | ❌ `InjectionToken<T>` |
+| **Parameterized generics (`Repo<User>`)** | **✅ Native** | ❌ Manual tokens | ❌ Manual tokens | ❌ Manual tokens | ❌ Manual tokens | ❌ Manual tokens |
+| **Open generic beans (`Cache<T>`)** | **✅ Auto-specialized** | ❌ No | ❌ No | ❌ No | ❌ No | ❌ No |
+| **Utility / mapped types (`Pick<...>`)** | **✅ Hybrid checker** | ❌ Manual token | ❌ Manual token | ❌ Manual token | ❌ Manual token | ❌ Manual token |
+| **Unannotated concrete classes** | **✅ Auto `@Dependent`** | ❌ `@injectable()` | 🟡 Consumer needs `@injectable()` | ❌ `@Service()` | ❌ `@Injectable()` | ❌ `@Injectable()` |
+| **Injection styles** | Ctor, `= inject()`, `@Inject()`, JSDoc | Ctor + property | Ctor only | Ctor + property | Ctor + property | Ctor + `inject()` |
+| **Qualifiers, `@Alternative`, `@Profile`** | **✅ Compile-time** | 🟡 `@named` / `.when()` | 🟡 Tokens | 🟡 Named IDs | 🟡 Runtime modules | 🟡 Provider overrides |
+| **Zero `reflect-metadata`** | **✅ 0 deps** | ❌ Required | ❌ Required | ❌ Required | ❌ Required | **✅ AOT `ɵfac`** |
+| **TC39 Stage 3 decorators** | **✅ Stage 3, legacy & JSDoc** | ❌ Legacy only | ❌ Legacy only | ❌ Legacy only | ❌ Legacy only | 🟡 AOT transform |
+| **Node `--erasableSyntaxOnly`** | **✅ JSDoc / `CdiBuilder`** | ❌ No | ❌ No | ❌ No | ❌ No | ❌ AOT required |
+| **`esbuild` / Vite / `tsgo` (TS 7)** | **✅ Full** | 🟡 Needs metadata emit | 🟡 Needs metadata emit | 🟡 Needs metadata emit | 🟡 Needs metadata emit | 🟡 Angular CLI (`ngtsc`) |
+
+#### vs. Modern Token, Functional & AOT DI
+
+| Capability | `@sateen` | `Needle DI` | `Awilix` | `Brandi` | `iti` | `Effect` (`Layer`) | `@wessberg/di` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Token-free `interface` injection** | **✅ Native** | ❌ `InjectionToken` | 🟡 By param name | ❌ `token<T>()` | 🟡 By key name | ❌ `Context.Tag` | **✅ `tsc` plugin** |
+| **Parameterized generics (`Repo<User>`)** | **✅ Native** | ❌ Manual tokens | ❌ Distinct keys | ❌ Manual tokens | ❌ Distinct keys | ❌ Manual `Tag`s | **✅ Yes** |
+| **Open generic beans (`Cache<T>`)** | **✅ Auto-specialized** | ❌ No | ❌ No | ❌ No | 🟡 Manual fn | 🟡 Manual `Layer` fn | 🟡 Partial |
+| **Utility / mapped types (`Pick<...>`)** | **✅ Hybrid checker** | ❌ Manual token | ❌ Manual key | ❌ Manual token | ✅ Factory inference | ❌ Manual `Tag` | 🟡 Partial |
+| **Unannotated concrete classes** | **✅ Auto `@Dependent`** | 🟡 Explicit bind | ✅ `asClass` | ❌ `injected(...)` | ✅ `new` in `.add()` | ✅ Wrapped in `Layer` | ✅ Yes |
+| **Injection styles** | Ctor, `= inject()`, `@Inject()`, JSDoc | Default `= inject()` + field | Proxy cradle / param names | Positional `injected()` | Factory `(ctx) =>` | `yield* Tag` | Ctor via `tsc` |
+| **Qualifiers, `@Alternative`, `@Profile`** | **✅ Compile-time** | 🟡 Tokens | 🟡 Cradle keys | 🟡 Tokens | 🟡 `.upsert()` | 🟡 `Layer` swap | 🟡 Last wins |
+| **Zero `reflect-metadata`** | **✅ 0 deps** | **✅ Yes** | **✅ Yes** | **✅ Yes** | **✅ Yes** | **✅ Yes** | **✅ Yes** |
+| **TC39 Stage 3 decorators** | **✅ Stage 3, legacy & JSDoc** | **✅ Stage 3** | N/A (no decorators) | N/A (no decorators) | N/A (no decorators) | N/A (no decorators) | N/A (no decorators) |
+| **Node `--erasableSyntaxOnly`** | **✅ JSDoc / `CdiBuilder`** | 🟡 Needs transpile | **✅ Yes** | **✅ Yes** | **✅ Yes** | **✅ Yes** | ❌ `tsc` plugin |
+| **`esbuild` / Vite / `tsgo` (TS 7)** | **✅ Full** | **✅ Full** | 🟡 `CLASSIC` minifier risk | **✅ Full** | **✅ Full** | **✅ Full** | ❌ Locked to `ts-patch` |
+
+<details>
+<summary>Detailed notes on Type System & Compiler Compatibility</summary>
+
+- **Pure interfaces & generics in `@sateen`**: Static interface and parameterized generic bindings work token-free in CDI beans and Angular `inject(Contract)` / `inject(Repo<Order>)` via `@sateen/plugin-angular`, with optional `defineContract<T>` parity for `CdiBuilder` and React.
+- **Open generics**: `@sateen` auto-specializes open generic beans (`class Cache<T> implements Store<T>`) and open `@Decorator<T>` chains per closed type argument at compile time.
+- **Qualifiers & profiles**: `@sateen` supports `Named<T, 'x'>`, composable multi-qualifiers `Qualified<T, readonly [...]>` with `@Nonbinding`, `@Primary`, `@Alternative` + `@Priority`, `@Specializes`, and compile-time `@Profile(...)` pruning.
+
+</details>
 
 ---
 
-### B. Validation Timing, Scopes, Lifecycle, Zero-Codegen Mode & Bundling
+### B. Validation Timing, Scopes, Lifecycle & Bundling
 
-| Capability | `@sateen` | `InversifyJS` (v7) | `TSyringe` | `TypeDI` | `NestJS` | `Angular` DI | `Needle DI` | `Awilix` | `Brandi` | `iti` | `Effect` (`Layer`) | `@wessberg/di` |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Missing / ambiguous binding detection** | **Build time + live `tsserver` & `@sateen/lsp` (`tsgo`) squiggles & Quick Fixes** (across container graphs, `TestDeployment.create()`, & Angular `inject(...)`); **compile-time `Missing` / `UnregisteredTokenError`** (`CdiBuilder`) | Runtime (`container.get`) | Runtime (`container.resolve`) | Runtime (`Container.get`) | App bootstrap runtime | Runtime (`NullInjectorError`) | Runtime (`container.get`) | Runtime (`scope.resolve`) | Runtime (`container.get`, even when tokens typecheck) | **Compile time** (via chained `ctx` types) | **Compile time** (`R` channel must be `never` to run) | Runtime registration / partial compile time |
-| **Circular dependency handling** | Compile-time error in codegen (`.buildSync()` / `.boot()` in `CdiBuilder`); break via `Provider<T>` / `dep.provider(T)` | Runtime error; break via lazy proxy / provider | Runtime error; break via `@inject(delay(() => B))` | Property injection or `() => Type` | `@Inject(forwardRef(() => B))` or `ModuleRef` | Runtime `NG0200`; break via `Injector.get` / lazy fn | `inject(B, { lazy: true })` getter | `PROXY` cradle defers property read until after ctor | Runtime error unless factory defers | Chained `.add()` order prevents cycles statically | Acyclic `Layer` DAG by construction | Runtime error unless lazy |
-| **Captive dependency detection (e.g. Singleton -> Request)** | **Compile-time error** across hierarchical scopes & `CdiScopeExternals` (and `.boot()` in `CdiBuilder`), unless `Provider<T>` or `{ proxy: true }` | Not rejected statically | Not rejected statically | Not rejected statically | **Bubbles `Scope.REQUEST` upward**, converting singletons into per-request instances | Allowed down injector tree; component-to-root blocked by hierarchy | Manual via child containers | Allowed in `PROXY` / manual in `CLASSIC` | Manual via `inContainerScope` | N/A | Tracked via `Scope` in `R` type | Not rejected statically |
-| **Scopes & child-scope inputs** | `@Singleton`, `@Dependent`, `@RequestScoped`, `@SessionScoped`, `@RouteScoped`, `@ComponentScoped`, `<CdiChildScope>`, hierarchical `defineScope` (`parent`), typed `CdiScopeExternals<Scope>`, `{ proxy: true }` normal scopes (`instanceof`-safe) | `Singleton`, `Transient`, `Request`, child `Container` | `Transient`, `Singleton`, `ResolutionScoped`, `ContainerScoped` | `Singleton` (default), `Transient`, `Container.of(id)` | `DEFAULT` (Singleton), `REQUEST`, `TRANSIENT`, durable | `root`, `platform`, `any`, `EnvironmentInjector`, component `ElementInjector` | `Singleton` (default), transient via `useFactory`, child `Container` | `TRANSIENT` (default), `SCOPED`, `SINGLETON` | `Singleton`, `Transient`, `Container`, `Resolution` | Lazy singleton per container (transient via nested fn) | Memoized `Layer` (singleton per build), `Layer.fresh`, `Scope` | `Singleton`, `Transient` |
-| **Lifecycle & deterministic disposal** | `@PostConstruct` (sync/async), `@PreDestroy`, `@Disposes`, `await using` (`AsyncDisposable`), compile-time async bootstrap guard, `registerGracefulShutdown` (`SIGTERM`/`SIGINT`) | `@postConstruct`, `@preDestroy`, `onActivation`, `onDeactivation`, `unloadAsync` | `Disposable` interface + `container.dispose()` | `Container.reset()` (no built-in `@PreDestroy` graph) | `OnModuleInit`, `OnApplicationBootstrap`, `OnModuleDestroy`, `BeforeApplicationShutdown` (*not auto-run for `LazyModuleLoader`*) | `ngOnDestroy`, `DestroyRef.onDestroy()` | Manual via factories | `disposer` config + `await scope.dispose()` | Manual | `dispose(key)`, `disposeAll()`, `addDisposer()`, disposal events | `Layer.scoped` + `Effect.acquireRelease` finalizers (guaranteed LIFO) | Manual |
-| **Zero-codegen runtime option & footprint** | **Yes** (`@sateen/cdi/builder` `CdiBuilder`, <2 KB minified, 0 deps; codegen scope helper ~1 KB) | Zero-codegen runtime (+ `reflect-metadata`) | Zero-codegen runtime (+ `reflect-metadata`) | Zero-codegen runtime (+ `reflect-metadata`) | Zero-codegen runtime (server framework) | Requires Angular AOT compiler | Zero-codegen (~2–3 KB, 0 deps) | Zero-codegen (0 deps) | Zero-codegen (~1–2 KB, 0 deps) | Zero-codegen (<1 KB, 0 deps) | Zero-codegen (full `effect` runtime) | No (requires `tsc` transformer) |
-| **Bundler dead-code tree-shaking** | **100% in codegen** via self-shaking `createLiteContainerScope`, `roots` / `pruneUnreachable`, pure `resolveX(scope)`, `@ContainerRoot` slices, `@Profile(...)` pruning & worker chunk vetoing | Blocked for bound classes in `Container` / `ContainerModule` | Global/container registrations retain classes | `Container` registry retains `@Service` classes | Module graph retains registered providers | **Yes** for `providedIn: 'root'` & lazy routes | **Yes** for tree-shakable `InjectionToken` factories | `container.register` / `loadModules` retains registered modules | `container.bind` retains bound classes | `.add()` object retains wired keys unless split across containers | **Yes** (unused `Layer` exports tree-shake cleanly) | `DIContainer` registrations retain classes |
-| **Built-in async code-splitting (`await import()`)** | **Yes** (`@Lazy()` + `AsyncProvider<T>`, `ReadonlyMap<K, AsyncProvider<V>>`, `injectLazySignal`, `<Suspense>` `useLazyBean`, `EAGER_DEPENDENCY_ON_LAZY_BEAN`) | Manual async factory + `getAsync()` | Manual factory | Manual factory | `LazyModuleLoader.load(() => import(...))` | Route `loadComponent` / `loadChildren` child injectors | `useFactory` with `async: true` + `getAsync()` | Manual async factory | Manual factory | **Yes** (native `async () => import(...)` items) | `Effect.promise(() => import(...))` inside `Layer` | Manual |
+#### vs. Decorator & Enterprise DI
+
+| Capability | `@sateen` | `InversifyJS` (v7) | `TSyringe` | `TypeDI` | `NestJS` | `Angular` DI |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Missing / ambiguous binding check** | **✅ Build + live IDE + `CdiBuilder`** | ❌ Runtime | ❌ Runtime | ❌ Runtime | ❌ App bootstrap | ❌ Runtime (`NullInjectorError`) |
+| **Circular dependency check** | **✅ Compile-time** (`Provider<T>`) | ❌ Runtime | ❌ Runtime (`delay`) | 🟡 Property / fn | 🟡 `forwardRef()` | ❌ Runtime (`NG0200`) |
+| **Captive scope check** | **✅ Compile-time** | ❌ Not checked | ❌ Not checked | ❌ Not checked | 🟡 Bubbles upward | 🟡 Tree-enforced |
+| **Hierarchical & custom scopes** | **✅ `defineScope` + `{ proxy: true }`** | Singleton, Request, child | Singleton, Transient, Resolution | Singleton, Transient, `of(id)` | Default, Request, Transient | Root, Route, Component |
+| **Lifecycle & `await using` disposal** | **✅ `@PostConstruct` / `@PreDestroy` / LIFO** | ✅ Hooks + `unloadAsync` | 🟡 `Disposable` | ❌ `Container.reset()` | 🟡 Skipped on lazy modules | ✅ `DestroyRef` / `ngOnDestroy` |
+| **Zero-codegen runtime option** | **✅ `CdiBuilder` (<2 KB, 0 deps)** | ✅ Runtime (+ polyfill) | ✅ Runtime (+ polyfill) | ✅ Runtime (+ polyfill) | ✅ Server runtime | ❌ Requires AOT |
+| **Bundler dead-code tree-shaking** | **✅ 100%** (chunked + `@ContainerRoot`) | ❌ Container retains all | ❌ Registry retains all | ❌ Registry retains all | ❌ Module graph retains all | **✅ `providedIn: 'root'`** |
+| **Built-in `@Lazy()` code-splitting** | **✅ Dynamic `import()` + compile guard** | 🟡 Manual `getAsync()` | 🟡 Manual factory | 🟡 Manual factory | 🟡 `LazyModuleLoader` | **✅ Route `loadComponent`** |
+
+#### vs. Modern Token, Functional & AOT DI
+
+| Capability | `@sateen` | `Needle DI` | `Awilix` | `Brandi` | `iti` | `Effect` (`Layer`) | `@wessberg/di` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Missing / ambiguous binding check** | **✅ Build + live IDE + `CdiBuilder`** | ❌ Runtime | ❌ Runtime | ❌ Runtime | **✅ Compile-time** | **✅ Compile-time (`R`)** | 🟡 Partial |
+| **Circular dependency check** | **✅ Compile-time** (`Provider<T>`) | 🟡 `lazy: true` | 🟡 Proxy defer | ❌ Runtime | **✅ Acyclic chain** | **✅ Acyclic DAG** | ❌ Runtime |
+| **Captive scope check** | **✅ Compile-time** | 🟡 Manual child | 🟡 Manual | 🟡 Manual | ❌ N/A | **✅ Typed `Scope`** | ❌ Not checked |
+| **Hierarchical & custom scopes** | **✅ `defineScope` + `{ proxy: true }`** | Singleton, child | Transient, Scoped, Singleton | Singleton, Transient, Container | Lazy singleton | Memoized `Layer`, `Scope` | Singleton, Transient |
+| **Lifecycle & `await using` disposal** | **✅ `@PostConstruct` / `@PreDestroy` / LIFO** | ❌ Manual | 🟡 `disposer` | ❌ Manual | ✅ `dispose()` + events | **✅ `acquireRelease` LIFO** | ❌ Manual |
+| **Zero-codegen runtime option** | **✅ `CdiBuilder` (<2 KB, 0 deps)** | ✅ ~2–3 KB, 0 deps | ✅ 0 deps | ✅ ~1–2 KB, 0 deps | ✅ <1 KB, 0 deps | ✅ Full `effect` runtime | ❌ `tsc` plugin |
+| **Bundler dead-code tree-shaking** | **✅ 100%** (chunked + `@ContainerRoot`) | **✅ Token factories** | ❌ Registry retains all | ❌ Registry retains all | 🟡 Per container | **✅ Unused `Layer`s** | ❌ Registry retains all |
+| **Built-in `@Lazy()` code-splitting** | **✅ Dynamic `import()` + compile guard** | 🟡 `async` factory | 🟡 Manual factory | 🟡 Manual factory | **✅ Native `import()`** | 🟡 `Effect.promise` | 🟡 Manual |
+
+<details>
+<summary>Detailed notes on Validation, Scopes, Lifecycle & Bundling</summary>
+
+- **Live diagnostics**: `@sateen/cdi/ts-plugin` (`tsserver`) and `@sateen/lsp` (`tsgo`) report missing bindings, ambiguous bindings, circular dependencies, captive scopes, `@Lazy()` leaks (`EAGER_DEPENDENCY_ON_LAZY_BEAN`), and unused `TestDeployment` bindings on unsaved editor buffers with 1-click Quick Fixes.
+- **Scopes**: `@sateen` includes `@Singleton`, `@Dependent`, `@RequestScoped`, `@SessionScoped`, `@RouteScoped`, `@ComponentScoped`, `<CdiChildScope>`, custom `defineScope(..., { parent, proxy })`, and typed `CdiScopeExternals<Scope>`.
+- **Zero-byte omission**: Generated containers import only `createLiteContainerScope` (~1 KB) when custom scopes, events, `@Startup()`, and dynamic plugins are unused.
+
+</details>
 
 ---
 
-### C. Enterprise Patterns, Runtime Ecosystem, Resilience, Observability & AI Tooling
+### C. Enterprise Patterns, Ecosystem, Resilience, Observability & AI Tooling
 
-| Capability | `@sateen` | `InversifyJS` (v7) | `TSyringe` | `TypeDI` | `NestJS` | `Angular` DI | `Needle DI` | `Awilix` | `Brandi` | `iti` | `Effect` (`Layer`) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Multi-bindings (`T[]` & `ReadonlyMap<K, V>`)** | Native `readonly Interface[]`, `@MapKey` `ReadonlyMap<K, V>` (incl. `AsyncProvider<V>`), `dep.all()`, & `Instance<T>` | `@multiInject(ID)` + `getAll()` | `@injectAll(token)` | `{ multiple: true }` + `Container.getMany` | Custom `useFactory` aggregating tokens | `{ multi: true }` on `InjectionToken` | `bind({ multi: true })` + `inject(T, { multi: true })` | Manual array registration | Manual factory | Manual array in `.add()` | Manual array/ReadonlyArray `Tag` |
-| **Assisted injection (`Assisted<T>`)** | Built-in `Assisted<T>` + `@AssistedFactory()` synthesis | Manual factory binding (`Factory<T>`) | Manual factory | Manual factory | Manual factory provider | Manual factory | Manual factory | Manual factory | Manual factory | Manual closure | Function returning `Effect` |
-| **Method / class / constructor AOP interceptors** | `MethodInterceptor`, `@AroundConstruct` (`ConstructorInterceptor`), `CdiExtension` & Angular `@Component` pointcuts, `bindInterceptor`, `@UseInterceptor`, stereotypes | `onActivation` proxy wrapping / middleware | Pre/post resolution interceptors (not method AOP) | Custom handlers (not method AOP) | `@UseInterceptors` (controller/route boundary, RxJS) | `HttpInterceptorFn` (HTTP only) | None built-in | None built-in | None built-in | None built-in | Functional `Effect` combinators / `Supervisor` |
-| **Type-safe `@Decorator` + `Delegate<T>` chains** | **Yes** (`@Priority`-ordered, closed & open generic, `instanceof`-preserving option) | Manual `onActivation` wrapping | No | No | No | No | No | No | No | No | Functional wrapper `Layer` |
-| **Typed pub/sub events (`@Observes` / `@ObservesAsync`)** | **Yes** (strict JSR-365 `fire` / `fireAsync`, `EventMetadata`, `select()`, polymorphic, qualified, `@Priority`, `IF_EXISTS`) | No | No | No | Separate `@nestjs/event-emitter` package | Angular Signals / `Output` / RxJS | No | No | No | Container mutation events (`itemUpdated`/`itemDisposed`) | `PubSub` / `Queue` concurrency primitives |
-| **Checked error channels & fault tolerance** | **`@sateen/plugin-resilience`** (compile-time + `tsserver` `Throws<T, E>` / `UNHANDLED_THROWS`, `Result<V, E>`, `@Retry`, `@Timeout`, `@CircuitBreaker`, `@Fallback`, `VirtualResilienceClock`) | External library | External library | External library | Exception filters (HTTP boundary); external retry/breaker lib | External library | External library | External library | External library | External library | **Built-in** (`Effect<A, E, R>` typed `E` channel, `Schedule` retries, timeouts, `TestClock`) |
-| **OpenTelemetry tracing & metrics** | **`@sateen/plugin-otel`** (zero-dep `@Traced`, `@Metered`, `@Observes` event/lifecycle span bridge, `InMemoryOtelTracer` / `InMemoryOtelMeter`) | `@inversifyjs/http-opentelemetry` (HTTP pipeline spans/metrics) | Manual / external | Manual / external | Official OTel setup guides + `@nestjs/observe` | Manual / external | Manual / external | Manual / external | Manual / external | Manual / external | **`@effect/opentelemetry`** (`Effect.withSpan`, native `Metric`s, `NodeSdk` / `WebSdk`) |
-| **UI & HTTP framework adapters** | **`@sateen/plugin-angular`** (`+ /zone`), **`@sateen/plugin-react`**, **`@sateen/plugin-http`** (Fetch/Hono, Fastify, Express) | `@inversifyjs/http-express`, `http-fastify`, Hono/uWebSockets | Manual | Manual | Built-in Express & Fastify HTTP adapters | Native Angular UI framework & SSR | Manual | `awilix-express`, `awilix-koa`, `@fastify/awilix` | `brandi-react` (`ContainerProvider`, `useInjection`) | `iti-react` (`useItem`, `useItems`) | `@effect/platform` HTTP server/client |
-| **Web Worker DI & RxJS `Observable` bridge** | **`@sateen/plugin-worker`** (`@RemoteWorker` singleton/pool/stateful, duplex `Observable`, `@Broadcast`, `@SerializableBean`, zero-copy `Transfer<T>` / `BinaryArena`) | None built-in | None built-in | None built-in | Microservice transports (Node IPC/TCP, not Web Workers) | None built-in | None built-in | None built-in | None built-in | None built-in | `@effect/platform` Worker `Runner` |
-| **Cross-package SPI, `beans.json` & runtime plugins** | Multi-subpath `cdi-spi.json` (`sateen build-spi`), zero-XML `beans.json`, `cdi.services.json`, `CdiExtension` hooks, + runtime `definePluginContract` | `ContainerModule` (manual `.load()`) | Child containers (manual) | Manual imports | `@Module` imports / `DynamicModule` | `EnvironmentProviders` `provide*()` functions | Manual `Container` bindings | `loadModules` filesystem globs (Node only) | `DependencyModule` (manual `.use()`) | Container composition | `Layer.provide` / `Layer.merge` |
-| **Dedicated test harness** | **`@sateen/test-harness` (`TestDeployment`)**, `createCdiTest` (`/vitest`), `.resolve()`, `.recordEvents()`, `.expectFailure()`, `TestDeploymentSlice`, `.withProfiles()`, `provideTestDeployment`, `createTestDeploymentWrapper`, `createFetchTestClient`/`createFastifyTestServer`/`createExpressTestServer`, `createWorkerLoopbackBridge` | Child `Container` / `unbind` + `rebind` | `createChildContainer()` | `Container.of('test')` | **`@nestjs/testing` (`Test.createTestingModule`)** | **`@angular/core/testing` (`TestBed`)** | Child `Container` overrides | Scoped container overrides | `container.clone()` / child `Container` | `.upsert()` overrides | **`Layer.succeed` / test `Layer`s** + `@effect/vitest` |
-| **AI / LLM graph introspection & MCP tooling** | **`@sateen/mcp` + `@sateen/agent-kit`** (`cdi-meta.json`, redacted dev/prod runtime probe, 7-tool `sateen-mcp` graph/simulation server, `npx sateen-agents` rules & skills) | None built-in | None built-in | None built-in | None built-in | `ng mcp` CLI server (docs, `angular.json` projects, CLI codegen) | None built-in | None built-in | None built-in | None built-in | `@effect/ai` `McpServer` / `McpClient` SDK (for building custom MCP servers) |
+#### vs. Decorator & Enterprise DI
+
+| Capability | `@sateen` | `InversifyJS` (v7) | `TSyringe` | `TypeDI` | `NestJS` | `Angular` DI |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Multi-bindings (`T[]` & `Map`)** | **✅ `T[]`, `@MapKey`, `Instance<T>`** | ✅ `@multiInject` | ✅ `@injectAll` | ✅ `multiple: true` | 🟡 `useFactory` | ✅ `multi: true` |
+| **Assisted injection (`Assisted<T>`)** | **✅ `@AssistedFactory()`** | 🟡 Manual factory | 🟡 Manual factory | 🟡 Manual factory | 🟡 Manual factory | 🟡 Manual factory |
+| **Method / constructor AOP** | **✅ Static subclasses** (`MethodInterceptor`) | 🟡 `onActivation` proxy | ❌ Resolution only | ❌ Resolution only | 🟡 Route boundary | 🟡 HTTP only |
+| **Interface `@Decorator` chains** | **✅ `@Priority` + `Delegate<T>`** | 🟡 `onActivation` | ❌ No | ❌ No | ❌ No | ❌ No |
+| **Typed pub/sub events** | **✅ `@Observes` / `@ObservesAsync`** | ❌ No | ❌ No | ❌ No | 🟡 `@nestjs/event-emitter` | 🟡 Signals / RxJS |
+| **Checked errors & resilience** | **✅ `@sateen/plugin-resilience`** | ❌ External lib | ❌ External lib | ❌ External lib | 🟡 HTTP filters | ❌ External lib |
+| **OpenTelemetry tracing & metrics** | **✅ `@sateen/plugin-otel`** | 🟡 HTTP only | ❌ External lib | ❌ External lib | 🟡 `@nestjs/observe` | ❌ External lib |
+| **UI & HTTP framework bridges** | **✅ Angular, React, Fetch/Hono/Fastify/Express** | ✅ Express/Fastify/Hono | ❌ Manual | ❌ Manual | ✅ Express/Fastify | ✅ Native UI + SSR |
+| **Web Worker DI + RxJS** | **✅ `@sateen/plugin-worker`** | ❌ No | ❌ No | ❌ No | 🟡 Node IPC only | ❌ No |
+| **Cross-package SPI & plugins** | **✅ `cdi-spi.json`, `beans.json`, `CdiExtension`** | 🟡 `ContainerModule` | 🟡 Child container | ❌ Manual | ✅ `@Module` | ✅ `provide*()` |
+| **Dedicated test harness** | **✅ `TestDeployment`** (Vitest/Jest/`node:test`) | 🟡 `rebind()` | 🟡 Child container | 🟡 `of('test')` | ✅ `Test.createTestingModule` | ✅ `TestBed` |
+| **AI / MCP graph tooling** | **✅ `@sateen/mcp` + `@sateen/agent-kit`** | ❌ No | ❌ No | ❌ No | ❌ No | ✅ `ng mcp` |
+
+#### vs. Modern Token & Functional DI
+
+| Capability | `@sateen` | `Needle DI` | `Awilix` | `Brandi` | `iti` | `Effect` (`Layer`) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Multi-bindings (`T[]` & `Map`)** | **✅ `T[]`, `@MapKey`, `Instance<T>`** | ✅ `multi: true` | 🟡 Manual array | 🟡 Manual factory | 🟡 Manual array | 🟡 Manual `Tag` |
+| **Assisted injection (`Assisted<T>`)** | **✅ `@AssistedFactory()`** | 🟡 Manual factory | 🟡 Manual factory | 🟡 Manual factory | 🟡 Closure | 🟡 Function → `Effect` |
+| **Method / constructor AOP** | **✅ Static subclasses** (`MethodInterceptor`) | ❌ No | ❌ No | ❌ No | ❌ No | 🟡 Combinators / `Supervisor` |
+| **Interface `@Decorator` chains** | **✅ `@Priority` + `Delegate<T>`** | ❌ No | ❌ No | ❌ No | ❌ No | 🟡 Wrapper `Layer` |
+| **Typed pub/sub events** | **✅ `@Observes` / `@ObservesAsync`** | ❌ No | ❌ No | ❌ No | 🟡 Container events | ✅ `PubSub` / `Queue` |
+| **Checked errors & resilience** | **✅ `@sateen/plugin-resilience`** | ❌ External lib | ❌ External lib | ❌ External lib | ❌ External lib | **✅ Built-in `E` + `Schedule`** |
+| **OpenTelemetry tracing & metrics** | **✅ `@sateen/plugin-otel`** | ❌ External lib | ❌ External lib | ❌ External lib | ❌ External lib | **✅ `@effect/opentelemetry`** |
+| **UI & HTTP framework bridges** | **✅ Angular, React, Fetch/Hono/Fastify/Express** | ❌ Manual | ✅ Express/Koa/Fastify | ✅ `brandi-react` | ✅ `iti-react` | ✅ `@effect/platform` |
+| **Web Worker DI + RxJS** | **✅ `@sateen/plugin-worker`** | ❌ No | ❌ No | ❌ No | ❌ No | ✅ `@effect/platform` Worker |
+| **Cross-package SPI & plugins** | **✅ `cdi-spi.json`, `beans.json`, `CdiExtension`** | 🟡 Manual bind | 🟡 Node globs | 🟡 `DependencyModule` | 🟡 Composition | **✅ `Layer.provide` / `merge`** |
+| **Dedicated test harness** | **✅ `TestDeployment`** (Vitest/Jest/`node:test`) | 🟡 Child overrides | 🟡 Scoped overrides | 🟡 `clone()` | 🟡 `.upsert()` | **✅ Test `Layer`s + `@effect/vitest`** |
+| **AI / MCP graph tooling** | **✅ `@sateen/mcp` + `@sateen/agent-kit`** | ❌ No | ❌ No | ❌ No | ❌ No | 🟡 `@effect/ai` SDK |
+
+<details>
+<summary>Detailed notes on Enterprise Patterns, Plugins & AI Tooling</summary>
+
+- **Resilience & Checked Throws (`@sateen/plugin-resilience`)**: Compile-time + live `tsserver` `Throws<T, E>` (`UNHANDLED_THROWS`), `Result<V, E>`, `@Retry`, `@Timeout`, `@CircuitBreaker`, `@Fallback`, and zero-sleep `VirtualResilienceClock`.
+- **OpenTelemetry (`@sateen/plugin-otel`)**: Zero-dependency `@Traced`, `@Metered`, `@Observes` event/lifecycle span bridge, and `InMemoryOtelTracer` / `InMemoryOtelMeter` test recorders.
+- **Web Workers (`@sateen/plugin-worker`)**: `@RemoteWorker` (`singleton` / `pool` / `stateful`), duplex RxJS `Observable` streaming, `@Broadcast`, `@SerializableBean`, and zero-copy `Transfer<T>` / `BinaryArena`.
+- **AI Tooling (`@sateen/mcp` & `@sateen/agent-kit`)**: Auto-emitted `cdi-meta.json`, redacted dev/prod runtime probe, `sateen-mcp` graph/simulation server, and `npx sateen-agents` rules & skills.
+
+</details>
 
 ---
 

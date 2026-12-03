@@ -5,6 +5,7 @@ dist
 coverage
 .turbo
 docs/site
+docs/.vitepress/cache
 *.tsbuildinfo
 *.tgz
 *.log

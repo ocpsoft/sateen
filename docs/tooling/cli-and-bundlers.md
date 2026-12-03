@@ -1,10 +1,10 @@
 ---
-title: CLI, Bundlers & TypeScript 5/6/7 Compatibility
+title: CLI & Bundlers
 group: Tooling & AI
 description: Configure the sateen CLI, sateen.config.ts, Vite/Rollup/esbuild/Webpack bundler plugins, --erasableSyntaxOnly JSDoc syntax, and TypeScript 7.0 (tsgo).
 ---
 
-# CLI, Bundlers & TypeScript 5/6/7 Compatibility
+# CLI & Bundlers
 
 `@sateen/cdi` never patches TypeScript (`ts-patch`) and never needs `emitDecoratorMetadata` or `reflect-metadata`. Because generated `.cdi/*.gen.ts` modules are plain, strict TypeScript, they work identically across TypeScript 5.x, 6.x, native TypeScript 7.0 (`tsgo`), Node.js native type stripping (`--erasableSyntaxOnly`), and every major bundler.
 

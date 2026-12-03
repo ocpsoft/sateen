@@ -26,7 +26,7 @@ const README_MAX_LINES = 180;
 const REQUIRED_README_HEADINGS = ['## Install', '## Quickstart', '## Exported Subpaths'];
 const CODE_BLOCK_LANGUAGES = new Set(['ts', 'typescript', 'tsx', 'js', 'javascript', 'mjs', 'mts', 'cjs', 'cts']);
 const DIAGNOSTICS_SOURCE_REL = 'packages/cdi/src/codegen/ts-plugin/ide-diagnostics-session.ts';
-const TYPEDOC_CONFIG_REL = 'docs/typedoc.json';
+const VITEPRESS_CONFIG_REL = 'docs/.vitepress/config.mts';
 const LLMS_TXT_REL = 'docs/llms.txt';
 const DOCS_HUB_REL = 'docs/README.md';
 const PLUGINS_HUB_REL = 'docs/plugins.md';
@@ -40,7 +40,13 @@ function collectMarkdownFiles(dir, out = []) {
     }
     const fullPath = path.join(dir, entry.name);
     const relPath = toPosix(path.relative(repoRoot, fullPath));
-    if (relPath === 'docs/site' || relPath.startsWith('docs/site/')) {
+    if (
+      relPath === 'docs/site' ||
+      relPath.startsWith('docs/site/') ||
+      relPath === 'docs/.vitepress' ||
+      relPath.startsWith('docs/.vitepress/') ||
+      relPath === 'docs/index.md'
+    ) {
       continue;
     }
     if (entry.isDirectory()) {
@@ -111,14 +117,6 @@ function matchesExportSubpath(exportsKeys, subpath) {
   );
 }
 
-function globToRegExp(globPosix) {
-  const escaped = globPosix
-    .split('**')
-    .map(part => part.split('*').map(escapeRegExp).join('[^/]*'))
-    .join('.*');
-  return new RegExp(`^${escaped}$`);
-}
-
 function parseDiagnosticCodes() {
   const content = fs.readFileSync(path.join(repoRoot, DIAGNOSTICS_SOURCE_REL), 'utf8');
   const blockMatch = content.match(/export\s+const\s+CDI_DIAGNOSTIC_CODES[\s\S]*?=\s*\{([\s\S]*?)\};/);
@@ -132,51 +130,91 @@ function parseDiagnosticCodes() {
   return codes;
 }
 
-function collectRegisteredTypeDocDocuments(allMdFiles, getParsed, addError) {
-  const typedocJson = JSON.parse(fs.readFileSync(path.join(repoRoot, TYPEDOC_CONFIG_REL), 'utf8'));
-  const docsDirAbs = path.join(repoRoot, 'docs');
-  const registered = new Set();
+function parseVitePressRewrites(configSource) {
+  const rewritesMatch = configSource.match(/rewrites\s*:\s*\{([\s\S]*?)\}/);
+  if (!rewritesMatch) {
+    return [];
+  }
+  const entries = [];
+  for (const match of rewritesMatch[1].matchAll(/['"]([^'"]+)['"]\s*:\s*['"]([^'"]+)['"]/g)) {
+    entries.push({ source: match[1], target: match[2] });
+  }
+  return entries;
+}
 
-  function registerDocAndChildren(docRel, sourceLabel) {
-    if (registered.has(docRel)) {
-      return;
-    }
-    const resolvedAbs = path.join(repoRoot, docRel);
-    if (!fs.existsSync(resolvedAbs)) {
-      addError('4/no-orphans', sourceLabel, `registered projectDocument does not exist: ${docRel}`);
-      return;
-    }
-    registered.add(docRel);
-    const parsed = getParsed(docRel);
-    const childEntries = parsed.frontmatter?.children ?? [];
-    const parentDirAbs = path.dirname(resolvedAbs);
-    for (const childRel of childEntries) {
-      const childAbs = path.resolve(parentDirAbs, childRel);
-      const childRepoRel = toPosix(path.relative(repoRoot, childAbs));
-      registerDocAndChildren(childRepoRel, docRel);
+function resolveSidebarLinkToRepoRel(link, rewrites) {
+  const trimmed = link.replace(/^\/+/, '').replace(/\/+$/, '');
+  const targetCandidates =
+    trimmed.length === 0 ? ['index.md'] : [`${trimmed}.md`, `${trimmed}/index.md`, `${trimmed}/README.md`];
+
+  for (const candidate of targetCandidates) {
+    for (const rule of rewrites) {
+      if (rule.target === candidate) {
+        return rule.source;
+      }
+      if (rule.target.includes(':')) {
+        const paramNames = [];
+        const pattern = `^${rule.target
+          .split(/(:[A-Za-z0-9_]+)/)
+          .map(part => {
+            if (part.startsWith(':')) {
+              paramNames.push(part.slice(1));
+              return '([^/]+)';
+            }
+            return escapeRegExp(part);
+          })
+          .join('')}$`;
+        const match = candidate.match(new RegExp(pattern));
+        if (match) {
+          let resolvedSource = rule.source;
+          for (let i = 0; i < paramNames.length; i += 1) {
+            resolvedSource = resolvedSource.replace(`:${paramNames[i]}`, match[i + 1]);
+          }
+          return resolvedSource;
+        }
+      }
     }
   }
 
-  for (const docEntry of typedocJson.projectDocuments ?? []) {
-    if (docEntry.includes('*')) {
-      const patternPosix = toPosix(path.relative(repoRoot, path.resolve(docsDirAbs, docEntry)));
-      const matcher = globToRegExp(patternPosix);
-      const matches = allMdFiles.filter(rel => matcher.test(rel));
-      if (matches.length === 0) {
-        addError('4/no-orphans', TYPEDOC_CONFIG_REL, `projectDocument glob matched 0 files: ${docEntry}`);
-      }
-      for (const matchRel of matches) {
-        registerDocAndChildren(matchRel, TYPEDOC_CONFIG_REL);
-      }
+  const rewrittenSources = new Set(rewrites.filter(rule => !rule.source.includes(':')).map(rule => rule.source));
+  for (const candidate of targetCandidates) {
+    if (!rewrittenSources.has(candidate) && fs.existsSync(path.join(repoRoot, candidate))) {
+      return candidate;
+    }
+  }
+  return targetCandidates[0];
+}
+
+function collectRegisteredSidebarDocuments(addError) {
+  const configAbs = path.join(repoRoot, VITEPRESS_CONFIG_REL);
+  if (!fs.existsSync(configAbs)) {
+    addError('4/no-orphans', VITEPRESS_CONFIG_REL, 'VitePress config file does not exist');
+    return new Set();
+  }
+  const configSource = fs.readFileSync(configAbs, 'utf8');
+  const rewrites = parseVitePressRewrites(configSource);
+  const sidebarMatch = configSource.match(/sidebar\s*:\s*\[([\s\S]*?)\n\s{4}\],/);
+  if (!sidebarMatch) {
+    addError('4/no-orphans', VITEPRESS_CONFIG_REL, 'unable to locate `sidebar` definition');
+    return new Set();
+  }
+
+  const registered = new Set();
+  for (const match of sidebarMatch[1].matchAll(/link\s*:\s*['"]([^'"]+)['"]/g)) {
+    const link = match[1];
+    if (link.startsWith('http://') || link.startsWith('https://') || link.startsWith('/api')) {
       continue;
     }
-    const resolvedAbs = path.resolve(docsDirAbs, docEntry);
-    const docRepoRel = toPosix(path.relative(repoRoot, resolvedAbs));
-    if (!fs.existsSync(resolvedAbs)) {
-      addError('4/no-orphans', TYPEDOC_CONFIG_REL, `registered projectDocument does not exist: ${docEntry}`);
+    const repoRel = resolveSidebarLinkToRepoRel(link, rewrites);
+    if (!fs.existsSync(path.join(repoRoot, repoRel))) {
+      addError(
+        '4/no-orphans',
+        VITEPRESS_CONFIG_REL,
+        `sidebar link \`${link}\` resolved to missing file \`${repoRel}\``
+      );
       continue;
     }
-    registerDocAndChildren(docRepoRel, TYPEDOC_CONFIG_REL);
+    registered.add(repoRel);
   }
 
   return registered;
@@ -249,8 +287,8 @@ function runChecks() {
     }
   }
 
-  // Check 4: Zero orphan docs (registered in docs/typedoc.json and linked from docs/README.md or docs/plugins.md).
-  const registeredTypedocDocs = collectRegisteredTypeDocDocuments(allMdFiles, getParsed, addError);
+  // Check 4: Zero orphan docs (registered in VitePress sidebar and linked from docs/README.md or docs/plugins.md).
+  const registeredSidebarDocs = collectRegisteredSidebarDocuments(addError);
 
   const linkedFromHubs = new Set();
   for (const hubRel of [DOCS_HUB_REL, PLUGINS_HUB_REL]) {
@@ -271,8 +309,8 @@ function runChecks() {
   }
 
   for (const guideRel of guideFiles) {
-    if (!registeredTypedocDocs.has(guideRel)) {
-      addError('4/no-orphans', guideRel, `not registered in ${TYPEDOC_CONFIG_REL} \`projectDocuments\``);
+    if (!registeredSidebarDocs.has(guideRel)) {
+      addError('4/no-orphans', guideRel, `not registered in ${VITEPRESS_CONFIG_REL} \`sidebar\``);
     }
     if (guideRel !== DOCS_HUB_REL && !linkedFromHubs.has(guideRel)) {
       addError('4/no-orphans', guideRel, `not linked from ${DOCS_HUB_REL} or ${PLUGINS_HUB_REL}`);
@@ -441,7 +479,7 @@ function runChecks() {
         addError('9/llms-txt', LLMS_TXT_REL, `missing publishable package \`${pkg.name}\``);
       }
     }
-    for (const guideRel of [...registeredTypedocDocs].filter(isGuideFile).sort()) {
+    for (const guideRel of [...registeredSidebarDocs].filter(isGuideFile).sort()) {
       if (!new RegExp(`(?<![A-Za-z0-9_/-])(?:\\.\\/)?${escapeRegExp(guideRel)}(?![A-Za-z0-9_./-])`).test(llmsContent)) {
         addError('9/llms-txt', LLMS_TXT_REL, `missing registered guide path \`${guideRel}\``);
       }

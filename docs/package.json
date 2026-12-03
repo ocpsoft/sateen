@@ -7,11 +7,13 @@
   "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
   "type": "module",
   "scripts": {
-    "build": "typedoc --options typedoc.json && node ../scripts/generate-llms-full.mjs",
-    "check": "biome check typedoc.json package.json",
-    "check:fix": "biome check --write typedoc.json package.json",
-    "verify": "biome check typedoc.json package.json && typedoc --options typedoc.json && node ../scripts/generate-llms-full.mjs",
-    "clean": "rimraf site node_modules"
+    "dev": "vitepress dev .",
+    "preview": "vitepress preview .",
+    "build": "vitepress build . && typedoc --options typedoc.json && node ../scripts/generate-llms-full.mjs",
+    "check": "biome check typedoc.json package.json .vitepress/config.mts .vitepress/data/contributors.data.ts .vitepress/theme/index.ts .vitepress/theme/custom.css assets/sateen-docs.css",
+    "check:fix": "biome check --write typedoc.json package.json .vitepress/config.mts .vitepress/data/contributors.data.ts .vitepress/theme/index.ts .vitepress/theme/custom.css assets/sateen-docs.css",
+    "verify": "biome check typedoc.json package.json .vitepress/config.mts .vitepress/data/contributors.data.ts .vitepress/theme/index.ts .vitepress/theme/custom.css assets/sateen-docs.css && vitepress build . && typedoc --options typedoc.json && node ../scripts/generate-llms-full.mjs",
+    "clean": "rimraf site .vitepress/cache node_modules"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.15",
@@ -28,6 +30,7 @@
     "@types/node": "20.19.43",
     "rimraf": "6.0.1",
     "typedoc": "0.27.9",
-    "typescript": "5.8.3"
+    "typescript": "5.8.3",
+    "vitepress": "^1.6.4"
   }
 }

@@ -16,7 +16,8 @@
   --light-color-text-aside: #475569;
   --light-color-link: #4338ca;
   --light-color-focus-outline: #7c3aed;
-  --light-color-document: #475569;
+  --light-color-document: transparent;
+  --light-color-icon-background: transparent;
   --light-color-alert-note: #0284c7;
   --light-color-alert-tip: #16a34a;
   --light-color-alert-important: #7c3aed;
@@ -48,7 +49,8 @@
   --dark-color-text-aside: #94a3b8;
   --dark-color-link: #38bdf8;
   --dark-color-focus-outline: #7c3aed;
-  --dark-color-document: #94a3b8;
+  --dark-color-document: transparent;
+  --dark-color-icon-background: transparent;
   --dark-color-alert-note: #38bdf8;
   --dark-color-alert-tip: #4ade80;
   --dark-color-alert-important: #a78bfa;
@@ -227,8 +229,18 @@ body {
 }
 
 .col-content {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
   padding-top: 1.25rem;
   padding-bottom: 3rem;
+}
+
+.tsd-panel.tsd-typography {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 /* Remove duplicate H1 title on README landing page when wordmark logo is present */
@@ -237,10 +249,15 @@ body {
 }
 
 .tsd-page-title h1 {
-  font-size: 2rem;
-  font-weight: 700;
+  font-size: 2.15rem;
+  font-weight: 750;
   letter-spacing: -0.03em;
-  margin-bottom: 1.25rem;
+  line-height: 1.2;
+  margin-bottom: 1.1rem;
+  background: linear-gradient(105deg, var(--color-text) 55%, var(--color-link) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Typography */
@@ -250,19 +267,26 @@ body {
 }
 
 .tsd-typography h1 {
-  font-size: 2.1rem;
-  font-weight: 700;
+  font-size: 2.15rem;
+  font-weight: 750;
   letter-spacing: -0.03em;
-  margin: 0.75rem 0 0.85rem;
+  line-height: 1.25;
+  margin: 0.5rem 0 0.9rem;
 }
 
 .tsd-typography h2 {
   font-size: 1.45rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+  line-height: 1.3;
   margin: 2.25rem 0 0.85rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--sateen-border);
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.tsd-typography hr + a.tsd-anchor + h2,
+.tsd-typography hr + h2 {
+  margin-top: 1.5rem;
 }
 
 .tsd-typography h3 {
@@ -314,6 +338,21 @@ code {
   border-radius: 6px;
   background: var(--sateen-code-bg);
   border: 1px solid var(--sateen-border);
+}
+
+/* Keep code tokens inside headings clean and borderless (no colliding boxes on wrap) */
+h1 code,
+h2 code,
+h3 code,
+h4 code {
+  font-size: 0.9em;
+  font-weight: 600;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-link);
+  -webkit-text-fill-color: var(--color-link);
 }
 
 pre {
@@ -389,34 +428,45 @@ blockquote > :last-child {
 
 /* Tables */
 .tsd-typography table {
-  width: 100%;
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: separate;
   border-spacing: 0;
   margin: 1.25rem 0 1.5rem;
   border: 1px solid var(--sateen-border);
   border-radius: 10px;
-  overflow: hidden;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 .tsd-typography th {
   text-align: left;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-text-aside);
   background: var(--sateen-surface);
-  padding: 0.7rem 0.95rem;
+  padding: 0.6rem 0.75rem;
   border: 0;
   border-bottom: 1px solid var(--sateen-border);
+  overflow-wrap: break-word;
 }
 
 .tsd-typography td {
-  padding: 0.7rem 0.95rem;
+  padding: 0.6rem 0.75rem;
   border: 0;
   border-bottom: 1px solid var(--sateen-border);
   vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.tsd-typography td code,
+.tsd-typography th code {
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .tsd-typography tbody tr:last-child td {
@@ -525,11 +575,22 @@ blockquote > :last-child {
 /* Right-hand settings & page outline */
 .tsd-navigation.settings summary h3,
 .tsd-page-navigation summary h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   font-size: 0.74rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  line-height: 1;
   color: var(--color-text-aside);
+}
+
+.tsd-navigation.settings summary h3 svg,
+.tsd-page-navigation summary h3 svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
 }
 
 /* Footer */

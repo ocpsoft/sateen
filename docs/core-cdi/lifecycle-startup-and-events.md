@@ -1,10 +1,10 @@
 ---
-title: Lifecycle Hooks, @Startup & Typed Events
-group: Core CDI
+title: Lifecycle, Startup & Events
+group: Core Concepts
 description: Orchestrate topological @PostConstruct, reverse @PreDestroy, phased @Startup() and defineStartup() tasks, AsyncDisposable teardown, and typed @Observes / @ObservesAsync events.
 ---
 
-# Lifecycle Hooks, `@Startup()`, `AsyncDisposable` & Typed Events
+# Lifecycle, Startup & Events
 
 Sateen manages asynchronous initialization (`@PostConstruct`), reverse-order shutdown (`@PreDestroy` + `await using`), phased startup activation (`@Startup` + `defineStartup`), and strongly-typed in-process event buses (`EventEmitter<T>`, `@Observes`, `@ObservesAsync`, `EventMetadata`) with zero runtime overhead when unused.
 

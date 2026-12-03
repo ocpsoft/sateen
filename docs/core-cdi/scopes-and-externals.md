@@ -1,10 +1,10 @@
 ---
-title: Scopes, Externals, Assisted Injection & beans.json
-group: Core CDI
+title: Scopes & Externals
+group: Core Concepts
 description: Configure built-in and custom contextual scopes, root and child-scope externals, @AssistedFactory() parameters, @Profile() filtering, and zero-XML beans.json.
 ---
 
-# Scopes, Externals, Assisted Injection & `beans.json`
+# Scopes & Externals
 
 Sateen models bean lifetimes after JSR-365 normal and pseudo-scopes, enforces compile-time captive-dependency protection, and binds external runtime inputs (`CdiExternals`, `CdiScopeExternals`), caller-supplied `Assisted<T>` arguments, and zero-XML `beans.json` deployment descriptors.
 

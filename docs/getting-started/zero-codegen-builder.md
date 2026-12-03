@@ -1,10 +1,10 @@
 ---
-title: Zero-Codegen Builder & Dual-Mode inject()
+title: Programmatic Container Builder
 group: Getting Started
 description: Wire type-safe dependency injection with @sateen/cdi/builder (<2 KB, zero build step) using phantom compile-time verification and dual-mode inject().
 ---
 
-# Zero-Codegen `CdiBuilder` & Dual-Mode `inject()`
+# Programmatic Container Builder
 
 Small scripts, serverless handlers, CLI utilities, and incremental migrations often want compile-time verified dependency injection without adding a code generation step. `@sateen/cdi/builder` delivers a fluent, browser-safe (`<2 KB`, `"sideEffects": false`) container builder backed by the exact same `ContainerScope`, proxy, lifecycle, `@Startup`, event, and interceptor runtime as `sateen generate`.
 

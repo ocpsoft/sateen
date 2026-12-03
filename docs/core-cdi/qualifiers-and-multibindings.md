@@ -1,10 +1,10 @@
 ---
-title: Qualifiers, Alternatives, Providers & Multi-Bindings
-group: Core CDI
+title: Qualifiers & Multi-Bindings
+group: Core Concepts
 description: Disambiguate implementations with @Named, structured @Qualifier / defineQualifier, @Any / @Default, @Primary, @Alternative, Provider<T>, arrays, and @MapKey maps.
 ---
 
-# Qualifiers, Alternatives, Providers & Multi-Bindings
+# Qualifiers & Multi-Bindings
 
 Sateen implements JSR-365 typesafe resolution using erased TypeScript types (`Named<T, Q>`, `Qualified<T, Spec>`, `Provider<T>`) that compile to zero runtime wrappers. Select implementations by name or structured coordinates, override defaults with `@Alternative()`, break cycles with `Provider<T>`, and inject ordered arrays or O(1) keyed maps.
 

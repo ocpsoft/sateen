@@ -1,10 +1,10 @@
 ---
-title: Method Interceptors & Interface Decorators
-group: Core CDI
+title: Interceptors & Decorators
+group: Core Concepts
 description: Apply cross-cutting MethodInterceptor (intercept and aroundConstruct) subclasses and domain-aware @Decorator() + Delegate<T> chains with zero Proxy overhead.
 ---
 
-# Method Interceptors & Interface Decorators
+# Interceptors & Decorators
 
 Sateen separates cross-cutting technical concerns (**method & constructor interceptors** via `MethodInterceptor<OptionsType>`) from business-contract wrapping (**interface decorators** via `@Decorator()` + `Delegate<T>`). Intercepted classes compile to static generated subclasses—preserving `instanceof`, `#private` fields, and zero-overhead execution.
 

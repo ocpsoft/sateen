@@ -4,7 +4,7 @@
   "description": "Zero-dependency Language Server Protocol (LSP 3.17) companion server for @sateen live unsaved diagnostics and 1-click Quick Fixes alongside TypeScript 7 (tsgo), WebStorm, VS Code, Neovim, and Zed.",
   "license": "Apache-2.0",
   "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
-  "homepage": "https://sateen.ocpsoft.org",
+  "homepage": "https://sateen.org",
   "bugs": {
     "url": "https://github.com/ocpsoft/sateen/issues"
   },

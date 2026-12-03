@@ -4,7 +4,7 @@
   "description": "Canonical SOLID + IoC LLM rules, TestDeployment TDD skills, Antigravity plugin bundle, and multi-agent CLI installer for @sateen.",
   "license": "Apache-2.0",
   "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
-  "homepage": "https://sateen.ocpsoft.org",
+  "homepage": "https://sateen.org",
   "bugs": {
     "url": "https://github.com/ocpsoft/sateen/issues"
   },

@@ -4,7 +4,7 @@
   "description": "Zero-dependency Result and Throws error channels, @Retry/@Timeout/@CircuitBreaker/@Fallback CDI method interceptors, and compile-time/IDE @throws verification extension for @sateen.",
   "license": "Apache-2.0",
   "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
-  "homepage": "https://sateen.ocpsoft.org",
+  "homepage": "https://sateen.org",
   "bugs": {
     "url": "https://github.com/ocpsoft/sateen/issues"
   },

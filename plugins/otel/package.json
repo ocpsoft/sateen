@@ -4,7 +4,7 @@
   "description": "Zero-dependency OpenTelemetry @Traced and @Metered CDI method interceptors and @Observes lifecycle/event span bridge against structural Tracer and Meter contracts.",
   "license": "Apache-2.0",
   "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
-  "homepage": "https://sateen.ocpsoft.org",
+  "homepage": "https://sateen.org",
   "bugs": {
     "url": "https://github.com/ocpsoft/sateen/issues"
   },

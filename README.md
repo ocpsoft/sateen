@@ -8,6 +8,9 @@ An [OCPsoft](https://ocpsoft.org) open-source, compile-time, type-safe Contexts 
 
 [Documentation Hub](./docs/README.md) &nbsp;·&nbsp; [Migration Guide](./docs/getting-started/migration.md) &nbsp;·&nbsp; [Official Plugins](./docs/plugins.md) &nbsp;·&nbsp; [Commerce Example](./examples/commerce/README.md) &nbsp;·&nbsp; [Comparison](./COMPARISON.md) &nbsp;·&nbsp; [`llms.txt`](./docs/llms.txt) &nbsp;·&nbsp; [Apache-2.0](./LICENSE)
 
+> [!NOTE]
+> **Pre-release (`0.1.0`):** Sateen is currently in active pre-release dogfooding and has not yet been published to public npm. To try it today, clone this repository and run `pnpm install && pnpm run build` (or publish locally via `pnpm run registry:start`).
+
 ---
 
 ## 60-Second Quickstart

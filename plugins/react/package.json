@@ -4,7 +4,7 @@
   "description": "React CDI scope providers (<CdiScopeProvider>, <CdiChildScope>), synchronous useBean and Suspense-integrated useLazyBean hooks, and TestDeployment test wrapper for @sateen.",
   "license": "Apache-2.0",
   "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
-  "homepage": "https://sateen.ocpsoft.org",
+  "homepage": "https://sateen.org",
   "bugs": {
     "url": "https://github.com/ocpsoft/sateen/issues"
   },

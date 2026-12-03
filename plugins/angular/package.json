@@ -4,7 +4,7 @@
   "description": "Zero-boilerplate Angular DI runtime bridge, lifecycle scopes (@RouteScoped, @ComponentScoped), Zone/Zoneless adapters, build-compatible codegen plugin, and runner-agnostic TestDeployment TestBed integration for @sateen.",
   "license": "Apache-2.0",
   "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
-  "homepage": "https://sateen.ocpsoft.org",
+  "homepage": "https://sateen.org",
   "bugs": {
     "url": "https://github.com/ocpsoft/sateen/issues"
   },

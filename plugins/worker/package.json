@@ -4,7 +4,7 @@
   "description": "Jakarta EJB-style @RemoteWorker session beans, @SerializableBean DTO hydration, zero-copy Transferable & BinaryArena memory, multiplexed RxJS Observable streaming, and single-pass worker bundle splitting for @sateen.",
   "license": "Apache-2.0",
   "author": "Lincoln Baxter, III <lincolnbaxter@gmail.com> (https://ocpsoft.org)",
-  "homepage": "https://sateen.ocpsoft.org",
+  "homepage": "https://sateen.org",
   "bugs": {
     "url": "https://github.com/ocpsoft/sateen/issues"
   },

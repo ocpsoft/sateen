@@ -1,6 +1,6 @@
 # Sateen (@sateen/cdi) — Compile-Time JSR-365 / Jakarta CDI for TypeScript
 
-> An OCPsoft Open-Source Project (Apache-2.0) · https://sateen.ocpsoft.org · https://github.com/ocpsoft/sateen
+> An OCPsoft Open-Source Project (Apache-2.0) · https://sateen.org · https://github.com/ocpsoft/sateen
 > Full concatenated corpus: `docs/site/llms-full.txt` (generated alongside `docs/site/llms.txt` by `pnpm --dir docs run build`)
 
 Sateen implements JSR-365 (Jakarta CDI) semantics ahead-of-time in TypeScript with zero reflection (`reflect-metadata` is NOT used), zero string/symbol tokens for interfaces, strict tree-shaking, and full TypeScript 5/6/7 (`tsgo`) compatibility.

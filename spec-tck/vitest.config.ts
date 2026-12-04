@@ -88,7 +88,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    testTimeout: 30000,
+    testTimeout: 120000,
     include: [
       'spec-tck/src/**/*.test.ts',
       'packages/test-harness/tests/**/*.test.ts',

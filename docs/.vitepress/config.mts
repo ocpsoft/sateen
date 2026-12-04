@@ -289,8 +289,12 @@ export default defineConfig({
   },
 
   themeConfig: {
-    logo: '/brand/sateen-mark.svg',
-    siteTitle: 'Sateen',
+    logo: {
+      light: '/brand/sateen-logo-light.svg',
+      dark: '/brand/sateen-logo-dark.svg',
+      alt: 'Sateen'
+    },
+    siteTitle: false,
 
     search: {
       provider: 'local'

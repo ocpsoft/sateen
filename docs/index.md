@@ -5,8 +5,8 @@ titleTemplate: false
 description: Compile-time, type-safe Contexts & Dependency Injection (JSR-365 / Jakarta CDI) for TypeScript—zero reflect-metadata, zero string tokens, mock-free TestDeployment testing, and 100% tree-shakable output across TypeScript 5, 6, and tsgo.
 
 hero:
-  name: Sateen
-  text: Compile-Time CDI for TypeScript
+  name: Compile-Time CDI
+  text: for TypeScript
   tagline: Zero reflect-metadata. Zero string tokens. 100% tree-shakable JSR-365 Dependency Injection across TypeScript 5, 6, and tsgo.
   image:
     src: /brand/sateen-mark.svg

@@ -89,6 +89,14 @@ export default defineConfig({
   test: {
     environment: 'node',
     testTimeout: 120000,
+    hookTimeout: 120000,
+    teardownTimeout: 120000,
+    pool: 'forks',
+    poolOptions: {
+      forks: {
+        maxForks: process.env.CI ? 2 : undefined
+      }
+    },
     include: [
       'spec-tck/src/**/*.test.ts',
       'packages/test-harness/tests/**/*.test.ts',
